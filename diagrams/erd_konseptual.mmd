@@ -1,0 +1,147 @@
+---
+title: ERD Konseptual – Sistem Informasi Operasional Sparkling Cleaners (11 Entitas)
+config:
+  theme: base
+  er:
+    entityPadding: 22
+    minEntityWidth: 220
+    fontSize: 30
+  themeVariables:
+    primaryColor: "#eef4ff"
+    primaryBorderColor: "#2f5fd8"
+    lineColor: "#2f5fd8"
+    fontSize: "30px"
+    fontFamily: "Segoe UI, Arial, sans-serif"
+---
+erDiagram
+    pelanggan ||--o{ pesanan : "melakukan"
+    pengguna ||--o{ pesanan : "memproses"
+    pesanan ||--|{ detail_pesanan : "memiliki"
+    layanan ||--o{ detail_pesanan : "dipilih_pada"
+    master_stok ||--o{ riwayat_pakai_stok : "mencatat_pemakaian"
+    pesanan ||--o{ riwayat_pakai_stok : "memicu_pengurangan"
+    master_stok ||--o{ request_restok : "diajukan_restok"
+    pengguna ||--o{ request_restok : "mengelola_restok"
+    pelanggan ||--o{ testimoni : "memberikan"
+    pengguna ||--o{ galeri_instagram : "mengelola_galeri"
+    pengguna ||--o{ konfigurasi_web : "mengatur_konfigurasi"
+
+    pengguna {
+        int id_pengguna PK "AUTO_INCREMENT"
+        varchar(50) username "UNIQUE"
+        varchar(100) email "UNIQUE"
+        varchar(64) kata_sandi
+        varchar(100) nama_lengkap
+        varchar(20) peran "admin / owner"
+        timestamp dibuat_pada
+    }
+
+    pelanggan {
+        int id_pelanggan PK "AUTO_INCREMENT"
+        varchar(100) nama_pelanggan
+        varchar(20) nomor_whatsapp
+        text alamat
+        decimal koordinat_lat
+        decimal koordinat_lon
+        timestamp dibuat_pada
+    }
+
+    pesanan {
+        varchar(50) id_pesanan PK
+        int id_pelanggan FK
+        int id_pengguna FK
+        decimal total_harga
+        int status_proses "1-9 SOP"
+        tinyint status_pembayaran "0/1"
+        varchar(50) estimasi_selesai
+        timestamp tanggal_dibuat
+        varchar(50) tipe_item
+        int jumlah
+        varchar(20) express
+        varchar(20) pengiriman
+        text alamat
+        varchar(20) jarak
+        decimal ongkir
+        decimal harga_dasar
+        decimal harga_express
+        text foto_barang
+        text maps_link
+        text catatan
+    }
+
+    detail_pesanan {
+        int id_detail PK "AUTO_INCREMENT"
+        varchar(50) id_pesanan FK
+        varchar(30) id_layanan FK
+        varchar(100) nama_item
+        varchar(50) tipe_treatment
+        decimal harga
+        int jumlah
+        decimal subtotal
+    }
+
+    layanan {
+        varchar(30) id_layanan PK
+        varchar(100) nama_layanan
+        varchar(50) kategori
+        varchar(50) tipe_treatment
+        decimal harga
+        varchar(30) estimasi_waktu
+        text deskripsi
+        text foto_utama
+    }
+
+    master_stok {
+        varchar(30) id_stok PK
+        varchar(100) nama_bahan
+        varchar(50) kategori
+        varchar(20) satuan
+        decimal harga
+        decimal stok
+        decimal stok_minimum
+        timestamp dibuat_pada
+    }
+
+    riwayat_pakai_stok {
+        int id_pemakaian PK "AUTO_INCREMENT"
+        varchar(30) id_stok FK
+        varchar(50) id_pesanan FK
+        decimal jumlah_pakai
+        timestamp tanggal_pakai
+    }
+
+    request_restok {
+        varchar(50) id_request PK
+        varchar(30) id_stok FK
+        int id_pengguna FK
+        decimal jumlah
+        text catatan
+        varchar(20) status "tertunda / disetujui / ditolak"
+        timestamp tanggal
+    }
+
+    testimoni {
+        int id_testimoni PK "AUTO_INCREMENT"
+        int id_pelanggan FK
+        varchar(100) nama_pelanggan
+        int skor_rating
+        text teks_ulasan
+        varchar(20) status_moderasi "tertunda / disetujui"
+        text foto_bukti
+        timestamp tanggal_dibuat
+    }
+
+    galeri_instagram {
+        int id_instagram PK "AUTO_INCREMENT"
+        int id_pengguna FK
+        text url_media
+        text caption
+        int urutan
+        timestamp tanggal_sinkron
+    }
+
+    konfigurasi_web {
+        varchar(50) nama_kunci PK
+        int id_pengguna FK
+        text teks_nilai
+    }

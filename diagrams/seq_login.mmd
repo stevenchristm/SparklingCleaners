@@ -1,0 +1,37 @@
+---
+title: Sequence Diagram - Login & Dashboard Berbasis Role
+config:
+  theme: base
+  themeVariables:
+    fontSize: "26px"
+    actorFontSize: "26px"
+    messageFontSize: "24px"
+    noteFontSize: "24px"
+    fontFamily: "Segoe UI, Arial, sans-serif"
+    primaryColor: "#eef4ff"
+    primaryBorderColor: "#2f5fd8"
+---
+sequenceDiagram
+    autonumber
+    actor U as Admin / Owner
+    participant L as login.html
+    participant S as Server (Express)
+    participant M as MySQL (tabel pengguna)
+    participant D as dashboard.html + dashboard.js
+
+    U->>L: Input username & password
+    L->>S: POST /api/login { username, password }
+    S->>S: hashPassword(password)
+    S->>M: SELECT * FROM pengguna WHERE username=? AND password=?
+    M-->>S: baris user (atau kosong)
+
+    alt Kredensial valid
+        S->>S: generateToken(username, role)
+        S-->>L: { success:true, role, token }
+        L->>L: simpan role & token ke localStorage
+        L->>D: redirect ke dashboard.html
+        D->>D: tampilkan tab sesuai role (owner / admin)
+    else Kredensial salah
+        S-->>L: 401 { error: "Username atau password salah" }
+        L-->>U: Tampilkan pesan error
+    end

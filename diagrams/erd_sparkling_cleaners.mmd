@@ -1,0 +1,137 @@
+---
+title: ERD - Database sparkling_cleaners
+config:
+  theme: base
+  er:
+    entityPadding: 22
+    minEntityWidth: 220
+    fontSize: 30
+  themeVariables:
+    primaryColor: "#eef4ff"
+    primaryBorderColor: "#2f5fd8"
+    lineColor: "#2f5fd8"
+    fontSize: "30px"
+    fontFamily: "Segoe UI, Arial, sans-serif"
+---
+erDiagram
+    kategori_layanan ||--o{ layanan : "mengelompokkan"
+    layanan ||--o{ layanan_additional : "memiliki"
+    additional_service ||--o{ layanan_additional : "ditawarkan_pada"
+    stok_bahan ||--o{ riwayat_restok : "memiliki_riwayat"
+
+    konfigurasi_sistem {
+        varchar(50) nama_kunci PK
+        text teks_nilai
+    }
+
+    kategori_layanan {
+        int id PK
+        varchar(100) nama_kategori
+        text foto_kategori
+        int urutan
+        tinyint aktif
+        timestamp dibuat_pada
+    }
+
+    layanan {
+        varchar(30) id PK
+        int id_kategori FK
+        varchar(100) nama_layanan
+        varchar(50) kategori
+        varchar(50) tipe_treatment
+        decimal harga
+        varchar(30) estimasi_waktu
+        text deskripsi
+        text foto_utama
+        text foto_tambahan
+    }
+
+    additional_service {
+        int id PK
+        varchar(100) nama
+        decimal harga
+        text deskripsi
+        tinyint aktif
+    }
+
+    layanan_additional {
+        varchar(30) id_layanan PK,FK
+        int id_additional PK,FK
+    }
+
+    tabel_repaint_warna {
+        int id PK
+        varchar(20) kode_warna
+        varchar(50) nama_warna
+        varchar(10) hex_warna_fallback
+        varchar(20) tipe_treatment
+    }
+
+    pesanan {
+        varchar(50) id PK
+        varchar(100) nama_pelanggan
+        varchar(20) nomor_whatsapp
+        decimal total_harga
+        int status_proses
+        tinyint status_pembayaran
+        varchar(50) estimasi_selesai
+        text rincian_item
+        timestamp tanggal_dibuat
+        varchar(50) tipe_item
+        int jumlah
+        varchar(50) treatment
+        text layanan_pilihan
+        varchar(20) express
+        varchar(20) pengiriman
+        text alamat
+        varchar(20) jarak
+        varchar(50) jadwal
+        text catatan
+        decimal harga_dasar
+        decimal harga_express
+        decimal ongkir
+        text foto_barang
+        text maps_link
+    }
+
+    testimoni {
+        int id PK
+        varchar(100) nama_pelanggan
+        int skor_rating
+        text teks_ulasan
+        varchar(20) status_moderasi
+        timestamp tanggal_dibuat
+        text foto_bukti
+    }
+
+    pengguna {
+        int id PK
+        varchar(50) username UK
+        varchar(100) email UK
+        varchar(64) password
+        varchar(100) display_name
+        text avatar
+        varchar(20) role
+        timestamp created_at
+    }
+
+    stok_bahan {
+        varchar(30) id PK
+        varchar(100) nama
+        varchar(50) kategori
+        varchar(20) satuan
+        decimal harga
+        decimal stok
+        decimal stok_minimum
+        timestamp dibuat_pada
+    }
+
+    riwayat_restok {
+        varchar(50) id PK
+        varchar(30) id_bahan FK
+        decimal jumlah
+        text catatan
+        varchar(20) role_pengaju
+        varchar(20) status
+        timestamp tanggal
+    }

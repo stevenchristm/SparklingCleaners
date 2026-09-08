@@ -1,0 +1,32 @@
+---
+title: Activity Diagram - Alur Pesanan Pelanggan
+config:
+  theme: base
+  themeVariables:
+    fontSize: "28px"
+    fontFamily: "Segoe UI, Arial, sans-serif"
+    primaryColor: "#eef4ff"
+    primaryBorderColor: "#2f5fd8"
+    lineColor: "#5b7cc7"
+---
+flowchart TD
+    START([Mulai]) --> BROWSE[Pelanggan buka katalog layanan]
+    BROWSE --> PICK[Pilih layanan & ukuran]
+    PICK --> CART[Tambah ke keranjang]
+    CART --> MORE{Tambah item lagi?}
+    MORE -- Ya --> PICK
+    MORE -- Tidak --> CHECKOUT[Isi data & checkout]
+    CHECKOUT --> SHIP{Metode pengiriman?}
+    SHIP -- Pickup / Antar --> ONGKIR[Hitung ongkir via GPS Haversine]
+    SHIP -- Drop-off Workshop --> NOONGKIR[Ongkir = 0]
+    ONGKIR --> CONFIRM[Konfirmasi order via WhatsApp]
+    NOONGKIR --> CONFIRM
+    CONFIRM --> SAVE[(Order tersimpan: status_proses = 1)]
+    SAVE --> PROC[Admin proses 9 tahap:\n1 Penjemputan ... 6 Packaging]
+    PROC --> PAY[Status 7: Menunggu Pembayaran\nauto kirim nota WA]
+    PAY --> PAID{Sudah bayar?}
+    PAID -- Belum --> PAY
+    PAID -- Sudah --> DELIV[Status 8: Pengantaran]
+    DELIV --> DONE[Status 9: Selesai - auto lunas]
+    DONE --> TRACK[Pelanggan lacak via lacak.html]
+    TRACK --> END([Selesai])

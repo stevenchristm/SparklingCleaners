@@ -1,0 +1,59 @@
+---
+title: Use Case Diagram - Sparkling Cleaners
+config:
+  theme: base
+  themeVariables:
+    fontSize: "30px"
+    fontFamily: "Segoe UI, Arial, sans-serif"
+    primaryColor: "#eef4ff"
+    primaryBorderColor: "#2f5fd8"
+    lineColor: "#5b7cc7"
+---
+flowchart LR
+    P(("👤 Pelanggan"))
+    A(("👤 Admin / Kasir"))
+    O(("👤 Owner"))
+
+    subgraph SYS["SISTEM SPARKLING CLEANERS"]
+        direction TB
+        UC1(["Lihat Beranda, About & Galeri"])
+        UC2(["Lihat Katalog Layanan"])
+        UC3(["Tambah Keranjang & Checkout Online"])
+        UC4(["Lacak Status Pesanan"])
+        UC5(["Kirim Testimoni"])
+        UC6(["Login"])
+        UC7(["Kelola Pesanan & Update Status"])
+        UC8(["Input Order Manual (Kasir)"])
+        UC9(["Kelola Stok & Restok Gudang"])
+        UC10(["Kelola Katalog, Kategori & Add-on"])
+        UC11(["Moderasi Testimoni"])
+        UC12(["Kelola Galeri"])
+        UC13(["Lihat Ringkasan & Keuangan"])
+        UC14(["Pengaturan Web / CMS"])
+        UC15(["Kelola Pengguna"])
+    end
+
+    P --- UC1
+    P --- UC2
+    P --- UC3
+    P --- UC4
+    P --- UC5
+
+    A --- UC6
+    A --- UC7
+    A --- UC8
+    A --- UC9
+
+    O --- UC6
+    O --- UC7
+    O --- UC8
+    O --- UC9
+    O --- UC10
+    O --- UC11
+    O --- UC12
+    O --- UC13
+    O --- UC14
+    O --- UC15
+
+    classDef actor fill:#fff3d6,stroke:#d8a72f,stroke-width:2px,font-size:30px;
+    class P,A,O actor;

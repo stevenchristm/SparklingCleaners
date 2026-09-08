@@ -1,0 +1,42 @@
+---
+title: Tabel pesanan (sparkling_cleaners)
+config:
+  theme: base
+  er:
+    entityPadding: 24
+    minEntityWidth: 300
+    fontSize: 36
+  themeVariables:
+    primaryColor: "#eef4ff"
+    primaryBorderColor: "#2f5fd8"
+    lineColor: "#2f5fd8"
+    fontSize: "36px"
+    fontFamily: "Segoe UI, Arial, sans-serif"
+---
+erDiagram
+    pesanan {
+        varchar(50) id PK
+        varchar(100) nama_pelanggan
+        varchar(20) nomor_whatsapp
+        decimal total_harga
+        int status_proses
+        tinyint status_pembayaran
+        varchar(50) estimasi_selesai
+        text rincian_item
+        timestamp tanggal_dibuat
+        varchar(50) tipe_item
+        int jumlah
+        varchar(50) treatment
+        text layanan_pilihan
+        varchar(20) express
+        varchar(20) pengiriman
+        text alamat
+        varchar(20) jarak
+        varchar(50) jadwal
+        text catatan
+        decimal harga_dasar
+        decimal harga_express
+        decimal ongkir
+        text foto_barang
+        text maps_link
+    }

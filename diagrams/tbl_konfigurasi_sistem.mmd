@@ -1,0 +1,20 @@
+---
+title: Tabel konfigurasi_sistem (sparkling_cleaners)
+config:
+  theme: base
+  er:
+    entityPadding: 24
+    minEntityWidth: 320
+    fontSize: 36
+  themeVariables:
+    primaryColor: "#eef4ff"
+    primaryBorderColor: "#2f5fd8"
+    lineColor: "#2f5fd8"
+    fontSize: "36px"
+    fontFamily: "Segoe UI, Arial, sans-serif"
+---
+erDiagram
+    konfigurasi_sistem {
+        varchar(50) nama_kunci PK
+        text teks_nilai
+    }

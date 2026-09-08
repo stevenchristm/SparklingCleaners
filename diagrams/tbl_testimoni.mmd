@@ -1,0 +1,25 @@
+---
+title: Tabel testimoni (sparkling_cleaners)
+config:
+  theme: base
+  er:
+    entityPadding: 24
+    minEntityWidth: 300
+    fontSize: 36
+  themeVariables:
+    primaryColor: "#eef4ff"
+    primaryBorderColor: "#2f5fd8"
+    lineColor: "#2f5fd8"
+    fontSize: "36px"
+    fontFamily: "Segoe UI, Arial, sans-serif"
+---
+erDiagram
+    testimoni {
+        int id PK
+        varchar(100) nama_pelanggan
+        int skor_rating
+        text teks_ulasan
+        varchar(20) status_moderasi
+        timestamp tanggal_dibuat
+        text foto_bukti
+    }

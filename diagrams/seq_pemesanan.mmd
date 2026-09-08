@@ -1,0 +1,46 @@
+---
+title: Sequence Diagram - Pemesanan Online (Checkout)
+config:
+  theme: base
+  themeVariables:
+    fontSize: "26px"
+    actorFontSize: "26px"
+    messageFontSize: "24px"
+    noteFontSize: "24px"
+    fontFamily: "Segoe UI, Arial, sans-serif"
+    primaryColor: "#eef4ff"
+    primaryBorderColor: "#2f5fd8"
+---
+sequenceDiagram
+    autonumber
+    actor C as Pelanggan
+    participant B as Browser (layanan.js)
+    participant DB as db.js (window.DB)
+    participant S as Server (Express)
+    participant M as MySQL (sparkling_cleaners)
+    participant WA as WhatsApp
+
+    C->>B: Buka layanan.html
+    B->>DB: getLayanan() / getKategori()
+    DB->>S: GET /api/layanan, /api/kategori-layanan
+    S->>M: SELECT layanan, kategori_layanan
+    M-->>S: data layanan
+    S-->>DB: JSON layanan
+    DB-->>B: render katalog (grouping ukuran)
+
+    C->>B: Pilih layanan, ukuran & Tambah ke Keranjang
+    B->>B: simpan ke localStorage 'cart'
+
+    C->>B: Buka cart, isi data + pilih pengiriman
+    B->>B: Hitung ongkir (Haversine x 1.3)
+
+    C->>B: Klik Checkout
+    B->>DB: addPesanan(payload)
+    DB->>S: POST /api/pesanan
+    S->>M: INSERT INTO pesanan (status_proses=1)
+    M-->>S: OK (id pesanan)
+    S-->>DB: { success, id }
+    DB-->>B: konfirmasi order
+
+    B->>WA: Buka wa.me admin + ringkasan order
+    B-->>C: Tampilkan sukses & arahkan ke WhatsApp

@@ -1,0 +1,50 @@
+---
+title: Diagram Arsitektur Sistem - Sparkling Cleaners
+config:
+  theme: base
+  themeVariables:
+    fontSize: "28px"
+    fontFamily: "Segoe UI, Arial, sans-serif"
+    primaryColor: "#eef4ff"
+    primaryBorderColor: "#2f5fd8"
+    lineColor: "#5b7cc7"
+---
+flowchart TB
+    subgraph CLIENT["KLIEN (Browser)"]
+        direction TB
+        H1[index.html + beranda.js]
+        H2[layanan.html + layanan.js]
+        H3[lacak.html + lacak.js]
+        H4[login.html]
+        H5[dashboard.html + dashboard.js]
+        DBJS[js/db.js - window.DB API Wrapper]
+    end
+
+    subgraph SERVER["SERVER (Node.js + Express :3000)"]
+        direction TB
+        API[REST API /api/*]
+        MW[Middleware Role: validateAdminOrOwner / validateOwner]
+        UP[Multer Upload -> /uploads]
+        POOL[mysql2 Connection Pool]
+    end
+
+    DBMS[(MySQL\nsparkling_cleaners)]
+    WA[WhatsApp wa.me]
+    GEO[Geocode / Maps Proxy]
+
+    H1 --> DBJS
+    H2 --> DBJS
+    H3 --> DBJS
+    H4 --> DBJS
+    H5 --> DBJS
+
+    DBJS -- "fetch /api (JSON)" --> API
+    API --> MW
+    MW --> POOL
+    API --> UP
+    POOL --> DBMS
+
+    H2 -. "buka link" .-> WA
+    H5 -. "buka link" .-> WA
+    H2 -. "cek alamat" .-> GEO
+    API -. "proxy" .-> GEO

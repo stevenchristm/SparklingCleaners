@@ -1,0 +1,39 @@
+---
+title: Sequence Diagram - Update Status Pesanan
+config:
+  theme: base
+  themeVariables:
+    fontSize: "26px"
+    actorFontSize: "26px"
+    messageFontSize: "24px"
+    noteFontSize: "24px"
+    fontFamily: "Segoe UI, Arial, sans-serif"
+    primaryColor: "#eef4ff"
+    primaryBorderColor: "#2f5fd8"
+---
+sequenceDiagram
+    autonumber
+    actor A as Admin / Owner
+    participant D as dashboard.js
+    participant S as Server (Express)
+    participant M as MySQL (tabel pesanan)
+    participant WA as WhatsApp
+
+    A->>D: Ubah status pesanan (1..9)
+    D->>S: PUT /api/pesanan/:id/status_proses { status }
+    S->>S: validateAdminOrOwner (header X-User-Role)
+
+    alt status == 9 (Selesai)
+        S->>M: UPDATE status_proses=9, status_pembayaran=1 (auto lunas)
+    else status lain
+        S->>M: UPDATE status_proses=?
+    end
+    M-->>S: OK
+
+    alt status == 7 (Menunggu Pembayaran)
+        S-->>D: { success, triggerWaNota:true, orderId }
+        D->>WA: Buka wa.me pelanggan + nota pembayaran
+    else
+        S-->>D: { success:true }
+    end
+    D-->>A: Refresh daftar pesanan

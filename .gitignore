@@ -7,7 +7,21 @@ git_diff_dashboard.txt
 git_diff_dashboard_utf8.txt
 
 # Application Dynamic Data
-uploads/
+uploads/*
+!uploads/img-1779756619728-544.jpg
+!uploads/img-1779756647247-396.jpg
+!uploads/img-1779756657928-728.jpg
+!uploads/img-1779756711442-170.jpg
+!uploads/img-1779756899249-714.png
+!uploads/img-1779756910437-132.png
+!uploads/img-1779756929591-207.png
+!uploads/img-1779756943294-886.png
+!uploads/img-1779756955067-234.png
+!uploads/img-1779756965816-334.png
+!uploads/img-1779757190350-812.jpg
+!uploads/img-1779757205547-660.jpg
+!uploads/img-1779757249353-412.png
+!uploads/img-1779757721781-341.jpg
 photo_paths.json
 
 # Local Backup & Archives

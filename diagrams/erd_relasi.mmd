@@ -1,0 +1,76 @@
+---
+title: ERD Relasi - Layanan, Kategori, Additional Service & Stok Bahan (sparkling_cleaners)
+config:
+  theme: base
+  er:
+    entityPadding: 24
+    minEntityWidth: 260
+    fontSize: 34
+  themeVariables:
+    primaryColor: "#eef4ff"
+    primaryBorderColor: "#2f5fd8"
+    lineColor: "#2f5fd8"
+    fontSize: "34px"
+    fontFamily: "Segoe UI, Arial, sans-serif"
+---
+erDiagram
+    kategori_layanan ||--o{ layanan : "mengelompokkan"
+    layanan ||--o{ layanan_additional : "memiliki"
+    additional_service ||--o{ layanan_additional : "ditawarkan_pada"
+    stok_bahan ||--o{ riwayat_restok : "memiliki_riwayat"
+
+    kategori_layanan {
+        int id PK
+        varchar(100) nama_kategori
+        text foto_kategori
+        int urutan
+        tinyint aktif
+        timestamp dibuat_pada
+    }
+
+    layanan {
+        varchar(30) id PK
+        int id_kategori FK
+        varchar(100) nama_layanan
+        varchar(50) kategori
+        varchar(50) tipe_treatment
+        decimal harga
+        varchar(30) estimasi_waktu
+        text deskripsi
+        text foto_utama
+        text foto_tambahan
+    }
+
+    additional_service {
+        int id PK
+        varchar(100) nama
+        decimal harga
+        text deskripsi
+        tinyint aktif
+    }
+
+    layanan_additional {
+        varchar(30) id_layanan PK,FK
+        int id_additional PK,FK
+    }
+
+    stok_bahan {
+        varchar(30) id PK
+        varchar(100) nama
+        varchar(50) kategori
+        varchar(20) satuan
+        decimal harga
+        decimal stok
+        decimal stok_minimum
+        timestamp dibuat_pada
+    }
+
+    riwayat_restok {
+        varchar(50) id PK
+        varchar(30) id_bahan FK
+        decimal jumlah
+        text catatan
+        varchar(20) role_pengaju
+        varchar(20) status
+        timestamp tanggal
+    }

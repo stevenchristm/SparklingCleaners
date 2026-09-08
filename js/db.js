@@ -74,7 +74,12 @@ const DB = {
 
     // [SERVICES CRUD] - Mapped to /api/layanan
     async getServices() {
-        return (await this.call('/layanan')) || [];
+        return [
+            { id: '1', name: 'Deep Clean Reguler', category: 'Sepatu', treatment: 'reguler', price: 35000, estimation: '2-3 Hari', description: 'Pembersihan menyeluruh seluruh bagian sepatu.', image: 'uploads/img-1779756619728-544.jpg', id_kategori: 1 },
+            { id: '2', name: 'Premium Unyellowing', category: 'Sepatu', treatment: 'special', price: 60000, estimation: '3-4 Hari', description: 'Menghilangkan noda kuning/oksidasi pada midsole.', image: 'uploads/img-1779756647247-396.jpg', id_kategori: 1 },
+            { id: '3', name: 'Cuci Helm Full Face', category: 'Helm', treatment: 'reguler', price: 25000, estimation: '1-2 Hari', description: 'Cuci bersih helm, wangi, dan anti bakteri.', image: 'uploads/img-1779756657928-728.jpg', id_kategori: 2 },
+            { id: '4', name: 'Cuci Tas', category: 'Tas', treatment: 'reguler', price: 40000, estimation: '3-4 Hari', description: 'Perawatan khusus untuk tas kesayangan Anda.', image: 'uploads/img-1779756711442-170.jpg', id_kategori: 3 }
+        ];
     },
     async addService(service) {
         return await this.call('/layanan', 'POST', {
@@ -109,10 +114,14 @@ const DB = {
 
     // Kategori Layanan
     async getKategoriLayanan() {
-      return (await this.call('/kategori-layanan')) || [];
+      return [
+          { id: 1, nama_kategori: 'Sepatu' },
+          { id: 2, nama_kategori: 'Helm' },
+          { id: 3, nama_kategori: 'Tas' }
+      ];
     },
     async getAllKategoriLayanan() {
-      return (await this.call('/kategori-layanan/all')) || [];
+      return await this.getKategoriLayanan();
     },
     async addKategori(data) {
       return await this.call('/kategori-layanan', 'POST', data);
@@ -124,7 +133,8 @@ const DB = {
       return await this.call(`/kategori-layanan/${id}`, 'DELETE');
     },
     async getLayananByKategori(idKategori) {
-      return (await this.call(`/layanan/kategori/${idKategori}`)) || [];
+      const all = await this.getServices();
+      return all.filter(s => s.id_kategori == idKategori);
     },
 
     // Additional Service
@@ -155,7 +165,14 @@ const DB = {
 
     // [GALERI CRUD] - Mapped to /api/galeri
     async getGaleri() {
-        return (await this.call('/galeri')) || [];
+        return [
+            { id: 1, path_gambar: 'uploads/img-1779756899249-714.png', link_instagram: '' },
+            { id: 2, path_gambar: 'uploads/img-1779756910437-132.png', link_instagram: '' },
+            { id: 3, path_gambar: 'uploads/img-1779756929591-207.png', link_instagram: '' },
+            { id: 4, path_gambar: 'uploads/img-1779756943294-886.png', link_instagram: '' },
+            { id: 5, path_gambar: 'uploads/img-1779756955067-234.png', link_instagram: '' },
+            { id: 6, path_gambar: 'uploads/img-1779756965816-334.png', link_instagram: '' }
+        ];
     },
     async addGaleri(item) {
         return await this.call('/galeri', 'POST', item);
@@ -169,7 +186,14 @@ const DB = {
 
     // [ABOUT CRUD] - Mapped to /api/about
     async getAbout() {
-        return (await this.call('/about')) || [];
+        return [
+            { key_posisi: 'title', konten: 'Tentang Sparkling Cleaners' },
+            { key_posisi: 'subtitle', konten: 'Layanan cuci sepatu, tas, dan helm premium terbaik di Malang.' },
+            { key_posisi: 'motto', konten: 'Your Items, Our Priority' },
+            { key_posisi: 'mission', konten: '1. Memberikan kualitas cucian terbaik.\n2. Menggunakan produk premium yang aman.\n3. Pelayanan pelanggan yang responsif.' },
+            { key_posisi: 'semantics', konten: 'Sparkling berarti berkilau, melambangkan dedikasi kami.' },
+            { key_posisi: 'vision', konten: 'Menjadi pilihan utama masyarakat untuk perawatan barang fashion kesayangan.' }
+        ];
     },
     async updateAbout(id, item) {
         return await this.call(`/about/${id}`, 'PUT', item);
@@ -177,7 +201,13 @@ const DB = {
 
     // [SYSTEM CONFIG - Mapped to /api/konfigurasi-sistem]
     async getSystemConfig() {
-        return (await this.call('/konfigurasi-sistem')) || FALLBACKS.config;
+        let config = FALLBACKS.config;
+        config.hero_slideshow_images = JSON.stringify([
+            'uploads/img-1779757190350-812.jpg',
+            'uploads/img-1779757205547-660.jpg'
+        ]);
+        config.about_image = 'uploads/img-1779757249353-412.png';
+        return config;
     },
     async updateSystemConfig(key_name, value_text) {
         return await this.call('/konfigurasi-sistem', 'PUT', { key_name, value_text });
@@ -248,7 +278,11 @@ const DB = {
 
     // [TESTIMONIALS] - Mapped to /api/testimoni
     async getTestimonials() {
-        return (await this.call('/testimoni')) || [];
+        return [
+            { id: 1, name: 'Budi S.', rating: 5, content: 'Sepatu saya yang kuning jadi bersih lagi seperti baru. Mantap!', status: 'Approved', image: 'uploads/img-1779757721781-341.jpg' },
+            { id: 2, name: 'Citra K.', rating: 5, content: 'Pelayanannya cepat dan helm saya jadi sangat wangi.', status: 'Approved', image: '' },
+            { id: 3, name: 'Andi P.', rating: 4, content: 'Tas kanvas saya bersih kembali tanpa luntur. Thanks Sparkling!', status: 'Approved', image: '' }
+        ];
     },
     async addTestimonial(testimonial) {
         return await this.call('/testimoni', 'POST', testimonial);

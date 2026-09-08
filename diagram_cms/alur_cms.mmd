@@ -1,0 +1,44 @@
+---
+title: Sequence Diagram - Alur CMS (Penyimpanan & Rendering Konten)
+config:
+  theme: base
+  themeVariables:
+    fontSize: "26px"
+    actorFontSize: "26px"
+    messageFontSize: "24px"
+    noteFontSize: "24px"
+    fontFamily: "Segoe UI, Arial, sans-serif"
+    primaryColor: "#eef4ff"
+    primaryBorderColor: "#2f5fd8"
+---
+sequenceDiagram
+    autonumber
+    actor Owner as Owner (Pengelola)
+    actor Customer as Pelanggan (Pengunjung)
+    participant Browser as Browser Client (JS)
+    participant Express as Server Express.js
+    participant DB as MySQL Database
+
+    %% PROSES PENYIMPANAN CMS
+    rect rgb(232, 240, 254)
+        Note over Owner, DB: ALUR PENYIMPANAN DATA CMS (PENGATURAN)
+        Owner->>Browser: Ubah konten di halaman admin (Motto, Banner, dll) & klik Simpan
+        Browser->>Express: HTTP PUT /api/about/:id (Body: konten baru)
+        Express->>DB: INSERT INTO konfigurasi_sistem (nama_kunci, teks_nilai) VALUES (?, ?) ON DUPLICATE KEY UPDATE teks_nilai = ?
+        DB-->>Express: Konfirmasi Data Tersimpan / Terupdate
+        Express-->>Browser: Respon HTTP 200 OK (success: true)
+    end
+
+    %% PROSES RENDERING CMS
+    rect rgb(226, 245, 233)
+        Note over Customer, DB: ALUR RENDERING DATA CMS DI LANDING PAGE
+        Customer->>Browser: Buka Landing Page Sparkling Cleaners
+        Browser->>Express: HTTP GET /api/about
+        Express->>DB: SELECT * FROM konfigurasi_sistem WHERE nama_kunci LIKE 'about_%' OR nama_kunci IN (...)
+        DB-->>Express: Hasil Query Baris Konfigurasi
+        Note over Express: Serialisasi data baris menjadi objek JSON
+        Express-->>Browser: Respon HTTP 200 OK dengan JSON (motto, title, vision, dll)
+        Note over Browser: JS (beranda.js/landing.js) parse JSON
+        Browser->>Browser: Update DOM menggunakan Template Literals (document.getElementById.innerHTML)
+        Note over Customer: Melihat tampilan web terupdate!
+    end

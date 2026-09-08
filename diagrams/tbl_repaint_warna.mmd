@@ -1,0 +1,23 @@
+---
+title: Tabel tabel_repaint_warna (sparkling_cleaners)
+config:
+  theme: base
+  er:
+    entityPadding: 24
+    minEntityWidth: 320
+    fontSize: 36
+  themeVariables:
+    primaryColor: "#eef4ff"
+    primaryBorderColor: "#2f5fd8"
+    lineColor: "#2f5fd8"
+    fontSize: "36px"
+    fontFamily: "Segoe UI, Arial, sans-serif"
+---
+erDiagram
+    tabel_repaint_warna {
+        int id PK
+        varchar(20) kode_warna
+        varchar(50) nama_warna
+        varchar(10) hex_warna_fallback
+        varchar(20) tipe_treatment
+    }
