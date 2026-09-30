@@ -41,7 +41,7 @@
     <!-- Page Header -->
     <section class="section container" style="padding-top: 2rem; padding-bottom: 0;">
         <div class="text-center">
-            <h1 style="font-size:2.5rem; background: linear-gradient(135deg, var(--primary-navy), var(--primary-sky)); -webkit-background-clip:text; -webkit-text-fill-color:transparent;">Katalog Layanan Kami</h1>
+            <h1 style="font-size:2.5rem; background: linear-gradient(135deg, var(--primary-navy), var(--primary-sky)); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent;">Katalog Layanan Kami</h1>
             <p style="max-width:600px; margin:0 auto; color:var(--text-muted);">Pilih layanan yang Anda butuhkan. Setiap item memiliki harga dan estimasi pengerjaan yang jelas.</p>
         </div>
     </section>
@@ -68,8 +68,8 @@
     <!-- Repaint Shoes Service Color Preview -->
     <section id="colors" class="section container">
         <div class="text-center mb-2">
-            <h2>Pilihan Warna - Repaint Shoes Service</h2>
-            <p>Pilih katalog warna premium untuk pengerjaan repaint sepatu canvas, leather, dan suede.</p>
+            <h2 id="repaintSectionTitle">Pilihan Warna - Repaint Shoes Service</h2>
+            <p id="repaintSectionSubtitle">Pilih katalog warna premium untuk pengerjaan repaint sepatu canvas, leather, dan suede.</p>
         </div>
         <div class="color-tabs" style="display:flex; justify-content:center; gap:10px; margin-bottom:1.5rem;">
             <button class="btn btn-primary" onclick="window.filterColors('Kode P')" id="tabKodeP">Kode P</button>
@@ -86,28 +86,35 @@
     <!-- Delivery Info -->
     <section id="delivery-info" class="section container">
         <div class="text-center mb-2">
-            <h2>Informasi Antar Jemput</h2>
-            <p>Kami menyediakan layanan pickup & delivery untuk kenyamanan Anda.</p>
+            <h2 id="deliveryInfoTitle">Informasi Antar Jemput</h2>
+            <p id="deliveryInfoSubtitle">Kami menyediakan layanan pickup & delivery untuk kenyamanan Anda.</p>
         </div>
         <div class="grid grid-2">
             <div class="glass-card" style="padding: 2rem;">
-                <h3 style="display:flex; align-items:center; gap:10px;"><i class="fa-solid fa-truck-fast" style="color:var(--primary-sky);"></i> Ketentuan Ongkir</h3>
-                <ul style="list-style:none; margin-top:1rem; line-height:2;">
-                    <li><i class="fa-solid fa-check" style="color:#2ecc71; margin-right:10px;"></i> <strong>0 KM - 10 KM:</strong> <span class="badge badge-regular">FREE ONGKIR</span></li>
-                    <li><i class="fa-solid fa-triangle-exclamation" style="color:var(--accent-yellow); margin-right:10px;"></i> <strong>Lebih dari 10 KM:</strong> Dikenakan +Rp 2.000 / KM</li>
-                    <li><i class="fa-solid fa-location-dot" style="color:var(--text-muted); margin-right:10px;"></i> Titik awal (START) dari: Dusun Jamuran, Sukodadi Wagir</li>
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; flex-wrap:wrap; gap:8px;">
+                    <h3 id="ongkirCardTitle" style="display:flex; align-items:center; gap:10px; margin:0;">
+                        <i class="fa-solid fa-truck-fast" style="color:var(--primary-sky);"></i> Ketentuan Ongkir
+                    </h3>
+                    <span id="ongkirCardBadge" class="badge" style="background:#10b981; color:white; font-weight:700; padding:4px 12px; border-radius:20px;">
+                        <i class="fa-solid fa-gift" style="margin-right:5px;"></i> 100% FREE ONGKIR
+                    </span>
+                </div>
+                <ul style="list-style:none; line-height:2.2; padding:0;">
+                    <li><i class="fa-solid fa-circle-check" style="color:#2ecc71; margin-right:10px;"></i> <span id="ongkirPoint1"><strong>Area Jangkauan:</strong> Seluruh Area Malang Raya (Kota & Kabupaten)</span></li>
+                    <li><i class="fa-solid fa-hand-holding-dollar" style="color:#3b82f6; margin-right:10px;"></i> <span id="ongkirPoint2"><strong>Biaya Pengiriman:</strong> <strong style="color:#10b981;">Rp 0 (Gratis Antar - Jemput)</strong></span></li>
+                    <li><i class="fa-solid fa-location-dot" style="color:#f59e0b; margin-right:10px;"></i> <span id="ongkirPoint3"><strong>Pusat Workshop:</strong> Jl. Bingkil No. 37, Ciptomulyo, Sukun, Malang</span></li>
                 </ul>
             </div>
             <div class="glass-card" style="padding: 2rem;">
-                <h3 style="display:flex; align-items:center; gap:10px;"><i class="fa-regular fa-calendar" style="color:var(--primary-sky);"></i> Jadwal Pickup</h3>
+                <h3 id="pickupCardTitle" style="display:flex; align-items:center; gap:10px;"><i class="fa-regular fa-calendar" style="color:var(--primary-sky);"></i> Jadwal Pickup</h3>
                 <div style="margin-top:1rem;">
-                    <strong style="color:var(--primary-navy);">Senin - Jumat:</strong>
+                    <strong id="pickupWorkDays" style="color:var(--primary-navy);">Senin - Jumat:</strong>
                     <div style="display:flex; gap:10px; margin-top:10px; flex-wrap:wrap;">
-                        <span class="badge badge-regular">Sesi 1: 07.00 - 09.00</span>
-                        <span class="badge badge-regular">Sesi 2: 11.00 - 13.00</span>
-                        <span class="badge badge-regular">Sesi 3: 17.00 - 19.00</span>
+                        <span id="pickupSession1" class="badge badge-regular">Sesi 1: 07.00 - 09.00</span>
+                        <span id="pickupSession2" class="badge badge-regular">Sesi 2: 11.00 - 13.00</span>
+                        <span id="pickupSession3" class="badge badge-regular">Sesi 3: 17.00 - 19.00</span>
                     </div>
-                    <div style="margin-top:1.5rem; color:#e74c3c; font-weight:600;">
+                    <div id="pickupHolidayText" style="margin-top:1.5rem; color:#e74c3c; font-weight:600;">
                         <i class="fa-solid fa-calendar-xmark" style="margin-right:5px;"></i> Sabtu - Minggu: LIBUR
                     </div>
                 </div>
@@ -189,7 +196,7 @@
 
                           <!-- DUAL JARAK -->
                           <div class="input-group">
-                            <label>Hitung Jarak ke Workshop Wagir</label>
+                            <label>Hitung Jarak ke Workshop</label>
 
                             <!-- 2 tombol pilihan -->
                             <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px;">
@@ -295,7 +302,7 @@
                     </div>
                     <span class="logo-text" style="color: white;">SPARKLING<small style="color:rgba(255,255,255,0.7);">CLEANERS</small></span>
                 </div>
-                <p style="color: rgba(255,255,255,0.7); max-width: 300px;">Merawat dengan hati, membersihkan dengan dengan presisi. Solusi utama untuk kebersihan barang mewah maupun keseharian Anda.</p>
+                <p id="footerBrandBio" style="color: rgba(255,255,255,0.7); max-width: 300px;">Merawat dengan hati, membersihkan dengan presisi. Solusi utama untuk kebersihan barang mewah maupun keseharian Anda.</p>
 
                 <h4 style="color:white; margin-top: 2rem;">Kontak Kami</h4>
                 <div style="display:flex; flex-direction:column; gap: 8px; margin-top: 0.5rem;">
@@ -313,16 +320,16 @@
                 <h3 style="color:white;">Lokasi Kami</h3>
                 <div class="footer-maps">
                     <iframe id="footerMapsIframe"
-                        src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d15802.215570059379!2d112.5855026601438!3d-8.044810756779491!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2e7882afb4455555%3A0xe6bf4dc34ac8c406!2sWagir%2C%20Malang%20Regency%2C%20East%20Java!5e0!3m2!1sen!2sid!4v1700000000000!5m2!1sen!2sid"
+                        src="https://maps.google.com/maps?q=Jl.%20Bingkil%20No.%2037,%20Ciptomulyo,%20Kec.%20Sukun,%20Kota%20Malang,%20Jawa%20Timur%2065148&t=&z=16&ie=UTF8&iwloc=&output=embed"
                         allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
                 </div>
                 <p class="footer-address" id="footerAddress">
-                    <strong style="color: var(--accent-yellow);">Workshop Wagir:</strong><br>
-                    Jl. Jamuran Rt.06 Rw. 02 Dusun Jamuran,<br>
-                    Desa Sukodadi, Kecamatan Wagir,<br>
-                    Kabupaten Malang, Jawa Timur, Indonesia.
+                    <strong style="color: var(--accent-yellow);">Lokasi Workshop:</strong><br>
+                    Jl. Bingkil No. 37, RT 005 RW 004,<br>
+                    Kelurahan Ciptomulyo, Kecamatan Sukun,<br>
+                    Kota Malang, Jawa Timur 65148
                 </p>
-                <a id="footerMapsLink" href="https://maps.google.com/?q=-8.0261,112.5855" target="_blank" style="color: var(--primary-sky); text-decoration: none; font-size: 0.9rem; margin-top: 5px; display: inline-block;">
+                <a id="footerMapsLink" href="https://www.google.com/maps/search/?api=1&query=Jl.+Bingkil+No.+37+Ciptomulyo+Sukun+Malang" target="_blank" style="color: var(--primary-sky); text-decoration: none; font-size: 0.9rem; margin-top: 5px; display: inline-block;">
                     <i class="fa-solid fa-map-location-dot"></i> Buka via Google Maps
                 </a>
             </div>

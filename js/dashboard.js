@@ -1399,6 +1399,32 @@ async function renderPengaturanWeb() {
         const defaultKasir = document.getElementById('configNamaKasir');
         if (defaultKasir) defaultKasir.value = konfigurasi.nama_kasir_default || '';
 
+        const setVal = (id, val) => { const el = document.getElementById(id); if (el) el.value = val || ''; };
+
+        // Antar Jemput & Promo Ongkir
+        setVal('configDeliveryTitle', konfigurasi.delivery_info_title);
+        setVal('configDeliverySubtitle', konfigurasi.delivery_info_subtitle);
+        setVal('configOngkirTitle', konfigurasi.ongkir_card_title);
+        setVal('configOngkirBadge', konfigurasi.ongkir_card_badge);
+        setVal('configOngkirPoint1', konfigurasi.ongkir_point_1);
+        setVal('configOngkirPoint2', konfigurasi.ongkir_point_2);
+        setVal('configOngkirPoint3', konfigurasi.ongkir_point_3);
+
+        // Jadwal Pickup
+        setVal('configPickupTitle', konfigurasi.pickup_card_title);
+        setVal('configPickupDays', konfigurasi.pickup_work_days);
+        setVal('configPickupSession1', konfigurasi.pickup_session_1);
+        setVal('configPickupSession2', konfigurasi.pickup_session_2);
+        setVal('configPickupSession3', konfigurasi.pickup_session_3);
+        setVal('configPickupHoliday', konfigurasi.pickup_holiday_text);
+
+        // Lacak & Footer & Repaint
+        setVal('configLacakTitle', konfigurasi.lacak_title);
+        setVal('configLacakSubtitle', konfigurasi.lacak_subtitle);
+        setVal('configRepaintTitle', konfigurasi.repaint_section_title);
+        setVal('configRepaintSubtitle', konfigurasi.repaint_section_subtitle);
+        setVal('configFooterBio', konfigurasi.footer_brand_bio);
+
         // Data binding for hero slideshow
         if (konfigurasi.hero_slideshow_images) {
             try {
@@ -1410,8 +1436,93 @@ async function renderPengaturanWeb() {
             window.heroSlideshowImages = [];
         }
         window.renderSlideshowTable();
+        await window.renderRepaintColorsTable();
     } catch (err) { console.error(err); }
 }
+
+window.renderRepaintColorsTable = async function() {
+    const tbody = document.getElementById('repaintColorsTableBody');
+    if (!tbody) return;
+    try {
+        const resp = await fetch('/api/warna-repaint');
+        const colors = await resp.json();
+        tbody.innerHTML = '';
+        if (!Array.isArray(colors) || colors.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:var(--text-muted); padding:1.5rem;">Belum ada palet warna tersimpan.</td></tr>';
+            return;
+        }
+        colors.forEach(item => {
+            const hex = item.hex_color_fallback || item.hex_warna_fallback || item.kode_hex || '#000000';
+            const treat = item.tipe_treatment || item.treatment || 'Kode P';
+            tbody.innerHTML += `<tr>
+                <td><div style="width:32px; height:32px; border-radius:8px; background-color:${window.escapeHTML(hex)}; border:1px solid rgba(255,255,255,0.3); box-shadow:0 2px 5px rgba(0,0,0,0.2);"></div></td>
+                <td><strong>${window.escapeHTML(item.kode_warna || '-')}</strong></td>
+                <td>${window.escapeHTML(item.nama_warna || '-')}</td>
+                <td><span class="badge" style="background:rgba(255,255,255,0.1); padding:4px 10px; border-radius:20px; font-size:0.8rem;">${window.escapeHTML(treat)}</span></td>
+                <td>
+                    <button type="button" class="btn" style="background:#e74c3c; color:white; padding:4px 10px; font-size:0.8rem; border-radius:6px;" onclick="window.deleteRepaintColor(${item.id})">
+                        <i class="fa-solid fa-trash"></i> Hapus
+                    </button>
+                </td>
+            </tr>`;
+        });
+    } catch (e) {
+        console.error('Gagal memuat tabel warna:', e);
+    }
+};
+
+window.addNewColor = async function() {
+    const codeEl = document.getElementById('newColorCode');
+    const nameEl = document.getElementById('newColorName');
+    const treatEl = document.getElementById('newColorTreatment');
+    const hexEl = document.getElementById('newColorHex');
+
+    const kode_warna = codeEl?.value.trim();
+    const nama_warna = nameEl?.value.trim();
+    const tipe_treatment = treatEl?.value || 'Kode P';
+    const hex_warna_fallback = hexEl?.value || '#000000';
+
+    if (!kode_warna || !nama_warna) {
+        alert('Harap masukkan Kode Warna dan Nama Warna terlebih dahulu!');
+        return;
+    }
+
+    try {
+        const resp = await fetch('/api/warna-repaint', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ kode_warna, nama_warna, tipe_treatment, hex_warna_fallback })
+        });
+        const res = await resp.json();
+        if (res.success) {
+            codeEl.value = '';
+            nameEl.value = '';
+            await window.renderRepaintColorsTable();
+            alert('Warna repaint berhasil ditambahkan!');
+        } else {
+            alert('Gagal menambah warna: ' + (res.error || 'Terjadi kesalahan'));
+        }
+    } catch (e) {
+        console.error(e);
+        alert('Gagal menambah warna repaint.');
+    }
+};
+
+window.deleteRepaintColor = async function(id) {
+    if (!confirm('Apakah Anda yakin ingin menghapus warna ini dari palet?')) return;
+    try {
+        const resp = await fetch(`/api/warna-repaint/${id}`, { method: 'DELETE' });
+        const res = await resp.json();
+        if (res.success) {
+            await window.renderRepaintColorsTable();
+        } else {
+            alert('Gagal menghapus warna: ' + (res.error || 'Terjadi kesalahan'));
+        }
+    } catch (e) {
+        console.error(e);
+        alert('Gagal menghapus warna repaint.');
+    }
+};
 
 window.renderSlideshowTable = () => {
     const tbody = document.getElementById('slideshowTableBody');
@@ -1486,25 +1597,58 @@ window.previewAboutImageUpload = async function (input) {
 };
 
 window.saveAllSettings = async function () {
+    const getVal = (id) => document.getElementById(id)?.value.trim() || '';
+
     const payload = {
-        hero_welcome_title: document.getElementById('configHeroTitle').value.trim(),
-        hero_welcome_subtitle: document.getElementById('configHeroSubtitle').value.trim(),
-        hero_font_color: document.getElementById('configHeroColor').value,
+        hero_welcome_title: getVal('configHeroTitle'),
+        hero_welcome_subtitle: getVal('configHeroSubtitle'),
+        hero_font_color: document.getElementById('configHeroColor')?.value || '#ffffff',
         hero_font_subtitle_color: document.getElementById('configHeroSubtitleColor')?.value || '#ffffff',
-        whatsapp_admin_number: document.getElementById('configWhatsApp').value.trim(),
-        instagram_url: document.getElementById('configInstagramUrl').value.trim(),
-        business_address: document.getElementById('configBusinessAddress').value.trim(),
-        gmaps_iframe_url: document.getElementById('configGmapsUrl').value.trim(),
-        workshop_dropoff_allowed: String(document.getElementById('configWorkshopDropoff').checked),
-        about_motto: document.getElementById('configAboutMotto').value.trim(),
-        about_semantics: document.getElementById('configAboutSemantics').value.trim(),
-        about_vision: document.getElementById('configAboutVision').value.trim(),
-        about_mission: document.getElementById('configAboutMission').value.trim(),
-        about_image: document.getElementById('configAboutImage').value.trim(),
-        rekening_bca: document.getElementById('configRekeningBca')?.value.trim() || '',
-        rekening_blu: document.getElementById('configRekeningBlu')?.value.trim() || '',
-        nama_kasir_default: document.getElementById('configNamaKasir')?.value.trim() || '',
-        hero_slideshow_images: JSON.stringify(window.heroSlideshowImages)
+        whatsapp_admin_number: getVal('configWhatsApp'),
+        instagram_url: getVal('configInstagramUrl'),
+        business_address: getVal('configBusinessAddress'),
+        gmaps_iframe_url: (() => {
+            const raw = getVal('configGmapsUrl');
+            if (raw.includes('<iframe')) {
+                const match = raw.match(/src=["']([^"']+)["']/i);
+                return match ? match[1] : raw;
+            }
+            return raw;
+        })(),
+        workshop_dropoff_allowed: String(document.getElementById('configWorkshopDropoff')?.checked || false),
+        about_motto: getVal('configAboutMotto'),
+        about_semantics: getVal('configAboutSemantics'),
+        about_vision: getVal('configAboutVision'),
+        about_mission: getVal('configAboutMission'),
+        about_image: getVal('configAboutImage'),
+        rekening_bca: getVal('configRekeningBca'),
+        rekening_blu: getVal('configRekeningBlu'),
+        nama_kasir_default: getVal('configNamaKasir'),
+        hero_slideshow_images: JSON.stringify(window.heroSlideshowImages),
+
+        // Delivery Info & Ongkir
+        delivery_info_title: getVal('configDeliveryTitle'),
+        delivery_info_subtitle: getVal('configDeliverySubtitle'),
+        ongkir_card_title: getVal('configOngkirTitle'),
+        ongkir_card_badge: getVal('configOngkirBadge'),
+        ongkir_point_1: getVal('configOngkirPoint1'),
+        ongkir_point_2: getVal('configOngkirPoint2'),
+        ongkir_point_3: getVal('configOngkirPoint3'),
+
+        // Jadwal Pickup
+        pickup_card_title: getVal('configPickupTitle'),
+        pickup_work_days: getVal('configPickupDays'),
+        pickup_session_1: getVal('configPickupSession1'),
+        pickup_session_2: getVal('configPickupSession2'),
+        pickup_session_3: getVal('configPickupSession3'),
+        pickup_holiday_text: getVal('configPickupHoliday'),
+
+        // Lacak Pesanan, Repaint Shoes, & Footer Brand Bio
+        lacak_title: getVal('configLacakTitle'),
+        lacak_subtitle: getVal('configLacakSubtitle'),
+        repaint_section_title: getVal('configRepaintTitle'),
+        repaint_section_subtitle: getVal('configRepaintSubtitle'),
+        footer_brand_bio: getVal('configFooterBio')
     };
     try {
         const response = await fetch('/api/konfigurasi-sistem', {
@@ -1719,22 +1863,24 @@ async function renderKategoriTab() {
     return;
   }
   items.forEach(k => {
+    const isAktif = (k.aktif === 1 || k.aktif === true || k.aktif === '1');
+    const foto = k.foto_kategori || '/uploads/img-1779756619728-544.jpg';
     tbody.innerHTML += `<tr>
       <td>
-        <img src="${window.escapeHTML(k.foto_kategori || '')}"
+        <img src="${window.escapeHTML(foto)}"
              alt="Foto kategori ${window.escapeHTML(k.nama_kategori)}"
              loading="lazy"
              style="width:70px; height:50px; object-fit:cover;
                     border-radius:8px; background:#f0f4ff;"
-             onerror="this.style.display='none'">
+             onerror="this.onerror=null; this.src='/uploads/img-1779756619728-544.jpg';">
       </td>
       <td><strong>${window.escapeHTML(k.nama_kategori)}</strong></td>
-      <td>${k.urutan}</td>
+      <td>${k.urutan ?? 0}</td>
       <td>
         <span class="status-badge"
-              style="background:${k.aktif ? 'rgba(46,204,113,0.1)' : 'rgba(231,76,60,0.1)'};
-                     color:${k.aktif ? '#2ecc71' : '#e74c3c'};">
-          ${k.aktif ? 'Aktif' : 'Nonaktif'}
+              style="background:${isAktif ? 'rgba(46,204,113,0.1)' : 'rgba(231,76,60,0.1)'};
+                     color:${isAktif ? '#2ecc71' : '#e74c3c'};">
+          ${isAktif ? 'Aktif' : 'Nonaktif'}
         </span>
       </td>
       <td>
@@ -1756,10 +1902,10 @@ window.openKategoriModal = async function(id = null) {
 
   if (id) {
     const all = await DB.getAllKategoriLayanan();
-    const k = all.find(x => x.id === id);
+    const k = all.find(x => x.id == id);
     if (k) {
       document.getElementById('kategoriNama').value = k.nama_kategori;
-      document.getElementById('kategoriUrutan').value = k.urutan;
+      document.getElementById('kategoriUrutan').value = k.urutan ?? 0;
       document.getElementById('kategoriImageUrl').value = k.foto_kategori || '';
       if (k.foto_kategori) {
         const prev = document.getElementById('kategoriImagePreview');

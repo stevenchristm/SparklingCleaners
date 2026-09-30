@@ -9,9 +9,35 @@ const FALLBACKS = {
         hero_font_color: "#ffffff",
         whatsapp_admin_number: "6285965957290",
         instagram_url: "https://instagram.com/sparklingcleaners_mlg",
-        business_address: "Jl. Jamuran Rt.06 Rw. 02 Dusun Jamoran, Desa Sukodadi, Kecamatan Wagir, Kabupaten Malang, Jawa Timur, Indonesia.",
-        gmaps_iframe_url: "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d15802.215570059379!2d112.5855026601438!3d-8.044810756779491!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2e7882afb4455555%3A0xe6bf4dc34ac8c406!2sWagir%2C%20Malang%20Regency%2C%20East%20Java!5e0!3m2!1sen!2sid!4v1700000000000!5m2!1sen!2sid",
-        workshop_dropoff_allowed: "false"
+        business_address: "Jl. Bingkil No. 37, RT 005 RW 004, Kelurahan Ciptomulyo, Kecamatan Sukun, Kota Malang, Jawa Timur 65148",
+        gmaps_iframe_url: "https://maps.google.com/maps?q=Jl.%20Bingkil%20No.%2037,%20Ciptomulyo,%20Kec.%20Sukun,%20Kota%20Malang,%20Jawa%20Timur%2065148&t=&z=16&ie=UTF8&iwloc=&output=embed",
+        workshop_dropoff_allowed: "false",
+
+        // Delivery & Ongkir
+        delivery_info_title: "Informasi Antar Jemput",
+        delivery_info_subtitle: "Kami menyediakan layanan pickup & delivery untuk kenyamanan Anda.",
+        ongkir_card_title: "Ketentuan Ongkir",
+        ongkir_card_badge: "100% FREE ONGKIR",
+        ongkir_point_1: "Area Jangkauan: Seluruh Area Malang Raya (Kota & Kabupaten)",
+        ongkir_point_2: "Biaya Pengiriman: Rp 0 (Gratis Antar - Jemput)",
+        ongkir_point_3: "Pusat Workshop: Jl. Bingkil No. 37, Ciptomulyo, Sukun, Malang",
+        pickup_card_title: "Jadwal Pickup",
+        pickup_work_days: "Senin - Jumat:",
+        pickup_session_1: "Sesi 1: 07.00 - 09.00",
+        pickup_session_2: "Sesi 2: 11.00 - 13.00",
+        pickup_session_3: "Sesi 3: 17.00 - 19.00",
+        pickup_holiday_text: "Sabtu - Minggu: LIBUR",
+
+        // Lacak Pesanan
+        lacak_title: "Lacak Pesanan Anda",
+        lacak_subtitle: "Masukkan Kode Order atau Nomor WhatsApp Anda untuk melihat status pengerjaan secara real-time.",
+
+        // Repaint Shoes
+        repaint_section_title: "Pilihan Warna - Repaint Shoes Service",
+        repaint_section_subtitle: "Pilih katalog warna premium untuk pengerjaan repaint sepatu canvas, leather, dan suede.",
+
+        // Footer Bio
+        footer_brand_bio: "Merawat dengan hati, membersihkan dengan presisi. Solusi utama untuk kebersihan barang mewah maupun keseharian Anda."
     },
     inventory: [
         { id: 'INV-001', name: 'Sabun Upper Cleaner', category: 'Soap', unit: 'Liter', price: 50000, stock: 5, min_stock: 2 }
@@ -74,11 +100,13 @@ const DB = {
 
     // [SERVICES CRUD] - Mapped to /api/layanan
     async getServices() {
+        const res = await this.call('/layanan');
+        if (Array.isArray(res) && res.length > 0) return res;
         return [
-            { id: '1', name: 'Deep Clean Reguler', category: 'Sepatu', treatment: 'reguler', price: 35000, estimation: '2-3 Hari', description: 'Pembersihan menyeluruh seluruh bagian sepatu.', image: 'uploads/img-1779756619728-544.jpg', id_kategori: 1 },
-            { id: '2', name: 'Premium Unyellowing', category: 'Sepatu', treatment: 'special', price: 60000, estimation: '3-4 Hari', description: 'Menghilangkan noda kuning/oksidasi pada midsole.', image: 'uploads/img-1779756647247-396.jpg', id_kategori: 1 },
-            { id: '3', name: 'Cuci Helm Full Face', category: 'Helm', treatment: 'reguler', price: 25000, estimation: '1-2 Hari', description: 'Cuci bersih helm, wangi, dan anti bakteri.', image: 'uploads/img-1779756657928-728.jpg', id_kategori: 2 },
-            { id: '4', name: 'Cuci Tas', category: 'Tas', treatment: 'reguler', price: 40000, estimation: '3-4 Hari', description: 'Perawatan khusus untuk tas kesayangan Anda.', image: 'uploads/img-1779756711442-170.jpg', id_kategori: 3 }
+            { id: '1', name: 'Deep Clean Reguler', category: 'Sepatu', treatment: 'reguler', price: 35000, estimation: '2-3 Hari', description: 'Pembersihan menyeluruh seluruh bagian sepatu.', image: '/uploads/img-1779756619728-544.jpg', id_kategori: 1 },
+            { id: '2', name: 'Premium Unyellowing', category: 'Sepatu', treatment: 'special', price: 60000, estimation: '3-4 Hari', description: 'Menghilangkan noda kuning/oksidasi pada midsole.', image: '/uploads/img-1779756647247-396.jpg', id_kategori: 1 },
+            { id: '3', name: 'Cuci Helm Full Face', category: 'Helm', treatment: 'reguler', price: 25000, estimation: '1-2 Hari', description: 'Cuci bersih helm, wangi, dan anti bakteri.', image: '/uploads/img-1779756657928-728.jpg', id_kategori: 2 },
+            { id: '4', name: 'Cuci Tas', category: 'Tas', treatment: 'reguler', price: 40000, estimation: '3-4 Hari', description: 'Perawatan khusus untuk tas kesayangan Anda.', image: '/uploads/img-1779756711442-170.jpg', id_kategori: 3 }
         ];
     },
     async addService(service) {
@@ -114,13 +142,17 @@ const DB = {
 
     // Kategori Layanan
     async getKategoriLayanan() {
+      const res = await this.call('/kategori-layanan');
+      if (Array.isArray(res) && res.length > 0) return res;
       return [
-          { id: 1, nama_kategori: 'Sepatu' },
-          { id: 2, nama_kategori: 'Helm' },
-          { id: 3, nama_kategori: 'Tas' }
+          { id: 1, nama_kategori: 'Sepatu', foto_kategori: '/uploads/img-1779756619728-544.jpg', urutan: 0, aktif: 1 },
+          { id: 2, nama_kategori: 'Helm', foto_kategori: '/uploads/img-1790755015342-315.jpg', urutan: 1, aktif: 1 },
+          { id: 3, nama_kategori: 'Tas', foto_kategori: '/uploads/img-1790755029310-135.png', urutan: 2, aktif: 1 }
       ];
     },
     async getAllKategoriLayanan() {
+      const res = await this.call('/kategori-layanan/all');
+      if (Array.isArray(res) && res.length > 0) return res;
       return await this.getKategoriLayanan();
     },
     async addKategori(data) {
@@ -165,13 +197,15 @@ const DB = {
 
     // [GALERI CRUD] - Mapped to /api/galeri
     async getGaleri() {
+        const res = await this.call('/galeri');
+        if (Array.isArray(res) && res.length > 0) return res;
         return [
-            { id: 1, path_gambar: 'uploads/img-1779756899249-714.png', link_instagram: '' },
-            { id: 2, path_gambar: 'uploads/img-1779756910437-132.png', link_instagram: '' },
-            { id: 3, path_gambar: 'uploads/img-1779756929591-207.png', link_instagram: '' },
-            { id: 4, path_gambar: 'uploads/img-1779756943294-886.png', link_instagram: '' },
-            { id: 5, path_gambar: 'uploads/img-1779756955067-234.png', link_instagram: '' },
-            { id: 6, path_gambar: 'uploads/img-1779756965816-334.png', link_instagram: '' }
+            { id: 1, path_gambar: '/uploads/img-1779756899249-714.png', link_instagram: '' },
+            { id: 2, path_gambar: '/uploads/img-1779756910437-132.png', link_instagram: '' },
+            { id: 3, path_gambar: '/uploads/img-1779756929591-207.png', link_instagram: '' },
+            { id: 4, path_gambar: '/uploads/img-1779756943294-886.png', link_instagram: '' },
+            { id: 5, path_gambar: '/uploads/img-1779756955067-234.png', link_instagram: '' },
+            { id: 6, path_gambar: '/uploads/img-1779756965816-334.png', link_instagram: '' }
         ];
     },
     async addGaleri(item) {
@@ -186,6 +220,8 @@ const DB = {
 
     // [ABOUT CRUD] - Mapped to /api/about
     async getAbout() {
+        const res = await this.call('/about');
+        if (Array.isArray(res) && res.length > 0) return res;
         return [
             { key_posisi: 'title', konten: 'Tentang Sparkling Cleaners' },
             { key_posisi: 'subtitle', konten: 'Layanan cuci sepatu, tas, dan helm premium terbaik di Malang.' },
@@ -201,13 +237,15 @@ const DB = {
 
     // [SYSTEM CONFIG - Mapped to /api/konfigurasi-sistem]
     async getSystemConfig() {
-        let config = FALLBACKS.config;
-        config.hero_slideshow_images = JSON.stringify([
-            'uploads/img-1779757190350-812.jpg',
-            'uploads/img-1779757205547-660.jpg'
-        ]);
-        config.about_image = 'uploads/img-1779757249353-412.png';
-        return config;
+        try {
+            const serverConfig = await this.call('/konfigurasi-sistem');
+            if (serverConfig && typeof serverConfig === 'object' && Object.keys(serverConfig).length > 0) {
+                return { ...FALLBACKS.config, ...serverConfig };
+            }
+        } catch (err) {
+            console.warn('[DB] Gagal memuat konfigurasi dari database, menggunakan fallback lokal:', err);
+        }
+        return FALLBACKS.config;
     },
     async updateSystemConfig(key_name, value_text) {
         return await this.call('/konfigurasi-sistem', 'PUT', { key_name, value_text });
@@ -278,8 +316,10 @@ const DB = {
 
     // [TESTIMONIALS] - Mapped to /api/testimoni
     async getTestimonials() {
+        const res = await this.call('/testimoni');
+        if (Array.isArray(res) && res.length > 0) return res;
         return [
-            { id: 1, name: 'Budi S.', rating: 5, content: 'Sepatu saya yang kuning jadi bersih lagi seperti baru. Mantap!', status: 'Approved', image: 'uploads/img-1779757721781-341.jpg' },
+            { id: 1, name: 'Budi S.', rating: 5, content: 'Sepatu saya yang kuning jadi bersih lagi seperti baru. Mantap!', status: 'Approved', image: '/uploads/img-1779757721781-341.jpg' },
             { id: 2, name: 'Citra K.', rating: 5, content: 'Pelayanannya cepat dan helm saya jadi sangat wangi.', status: 'Approved', image: '' },
             { id: 3, name: 'Andi P.', rating: 4, content: 'Tas kanvas saya bersih kembali tanpa luntur. Thanks Sparkling!', status: 'Approved', image: '' }
         ];
@@ -297,6 +337,12 @@ const DB = {
     // [REPAINT COLORS] - Mapped to /api/warna-repaint
     async getColors() {
         return (await this.call('/warna-repaint')) || [];
+    },
+    async addColor(colorData) {
+        return await this.call('/warna-repaint', 'POST', colorData);
+    },
+    async deleteColor(id) {
+        return await this.call(`/warna-repaint/${id}`, 'DELETE');
     },
 
     // [USERS] - Mapped to /api/users
@@ -338,6 +384,12 @@ const DB = {
         const businessAddress = cfg.business_address || 'Jl. Jamuran Rt.06 Rw. 02 Dusun Jamoran, Desa Sukodadi, Kecamatan Wagir, Kabupaten Malang, Jawa Timur, Indonesia.';
         const gmapsIframeUrl = cfg.gmaps_iframe_url || 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d15802.215570059379!2d112.5855026601438!3d-8.044810756779491!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2e7882afb4455555%3A0xe6bf4dc34ac8c406!2sWagir%2C%20Malang%20Regency%2C%20East%20Java!5e0!3m2!1sen!2sid!4v1700000000000!5m2!1sen!2sid';
 
+        // 0. Footer Brand Bio
+        const bioEl = document.getElementById('footerBrandBio');
+        if (bioEl && cfg.footer_brand_bio) {
+            bioEl.innerText = cfg.footer_brand_bio;
+        }
+
         // 1. WhatsApp link
         const waLink = document.getElementById('footerWaLink');
         if (waLink) {
@@ -355,13 +407,28 @@ const DB = {
         // 3. Business Address
         const addressEl = document.getElementById('footerAddress');
         if (addressEl) {
-            addressEl.innerHTML = `<strong style="color: var(--accent-yellow);">Workshop Wagir:</strong><br>${businessAddress}`;
+            addressEl.innerHTML = `<strong style="color: var(--accent-yellow);">Lokasi Workshop:</strong><br>${businessAddress}`;
         }
 
         // 4. Google Maps Iframe
+        let cleanMapsUrl = gmapsIframeUrl;
+        if (cleanMapsUrl && cleanMapsUrl.includes('<iframe')) {
+            const match = cleanMapsUrl.match(/src=["']([^"']+)["']/i);
+            if (match) cleanMapsUrl = match[1];
+        }
         const iframeEl = document.getElementById('footerMapsIframe');
-        if (iframeEl) {
-            iframeEl.src = gmapsIframeUrl;
+        if (iframeEl && cleanMapsUrl) {
+            iframeEl.src = cleanMapsUrl;
+        }
+
+        // Google Maps Link (Buka via Google Maps button)
+        const mapsLink = document.getElementById('footerMapsLink');
+        if (mapsLink) {
+            if (businessAddress) {
+                mapsLink.href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(businessAddress)}`;
+            } else if (cleanMapsUrl) {
+                mapsLink.href = cleanMapsUrl;
+            }
         }
 
         // 5. Generate Instagram QR Code using QRCode library

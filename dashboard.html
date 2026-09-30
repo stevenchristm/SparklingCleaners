@@ -688,6 +688,149 @@
                                 <input type="file" id="configAboutImageFile" class="form-input" accept="image/*" onchange="window.previewAboutImageUpload(this)">
                             </div>
                         </div>
+                        <div class="glass-card" style="padding: 2rem; margin-top: 2rem;">
+                            <h3>Informasi Antar Jemput & Promo Ongkir (Halaman Layanan)</h3>
+                            <div class="grid grid-2" style="margin-top:1rem; gap:1.5rem;">
+                                <div>
+                                    <div class="form-group">
+                                        <label>Judul Bagian Antar Jemput</label>
+                                        <input type="text" id="configDeliveryTitle" class="form-input" placeholder="Informasi Antar Jemput">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Subjudul Bagian Antar Jemput</label>
+                                        <input type="text" id="configDeliverySubtitle" class="form-input" placeholder="Kami menyediakan layanan pickup & delivery untuk kenyamanan Anda.">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Judul Kartu Ongkir</label>
+                                        <input type="text" id="configOngkirTitle" class="form-input" placeholder="Ketentuan Ongkir">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Teks Badge Promo Ongkir</label>
+                                        <input type="text" id="configOngkirBadge" class="form-input" placeholder="100% FREE ONGKIR">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Ketentuan Ongkir - Poin 1 (Area Jangkauan)</label>
+                                        <input type="text" id="configOngkirPoint1" class="form-input" placeholder="Area Jangkauan: Seluruh Area Malang Raya (Kota & Kabupaten)">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Ketentuan Ongkir - Poin 2 (Biaya Pengiriman)</label>
+                                        <input type="text" id="configOngkirPoint2" class="form-input" placeholder="Biaya Pengiriman: Rp 0 (Gratis Antar - Jemput)">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Ketentuan Ongkir - Poin 3 (Pusat Workshop)</label>
+                                        <input type="text" id="configOngkirPoint3" class="form-input" placeholder="Pusat Workshop: Jl. Bingkil No. 37, Ciptomulyo, Sukun, Malang">
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="form-group">
+                                        <label>Judul Kartu Jadwal Pickup</label>
+                                        <input type="text" id="configPickupTitle" class="form-input" placeholder="Jadwal Pickup">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Hari Kerja Operasional</label>
+                                        <input type="text" id="configPickupDays" class="form-input" placeholder="Senin - Jumat:">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Jam Sesi 1</label>
+                                        <input type="text" id="configPickupSession1" class="form-input" placeholder="Sesi 1: 07.00 - 09.00">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Jam Sesi 2</label>
+                                        <input type="text" id="configPickupSession2" class="form-input" placeholder="Sesi 2: 11.00 - 13.00">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Jam Sesi 3</label>
+                                        <input type="text" id="configPickupSession3" class="form-input" placeholder="Sesi 3: 17.00 - 19.00">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Keterangan Hari Libur</label>
+                                        <input type="text" id="configPickupHoliday" class="form-input" placeholder="Sabtu - Minggu: LIBUR">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="glass-card" style="padding: 2rem; margin-top: 2rem;">
+                            <h3>Halaman Lacak, Repaint Shoes, & Footer Brand Bio</h3>
+                            <div class="grid grid-2" style="margin-top:1rem; gap:1.5rem;">
+                                <div>
+                                    <h4 style="color:var(--primary-sky); margin-bottom:1rem;">Halaman Lacak Pesanan (lacak.html)</h4>
+                                    <div class="form-group">
+                                        <label>Judul Header Lacak</label>
+                                        <input type="text" id="configLacakTitle" class="form-input" placeholder="Lacak Pesanan Anda">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Subjudul / Panduan Lacak</label>
+                                        <textarea id="configLacakSubtitle" class="form-input" rows="2" placeholder="Masukkan Kode Order atau Nomor WhatsApp Anda untuk melihat status pengerjaan secara real-time."></textarea>
+                                    </div>
+                                    <h4 style="color:var(--primary-sky); margin-top:1.5rem; margin-bottom:1rem;">Footer Brand Bio (Seluruh Halaman)</h4>
+                                    <div class="form-group">
+                                        <label>Deskripsi Singkat / Slogan Brand di Footer</label>
+                                        <textarea id="configFooterBio" class="form-input" rows="3" placeholder="Merawat dengan hati, membersihkan dengan presisi. Solusi utama untuk kebersihan barang mewah maupun keseharian Anda."></textarea>
+                                    </div>
+                                </div>
+                                <div>
+                                    <h4 style="color:var(--primary-sky); margin-bottom:1rem;">Katalog Repaint Shoes (layanan.html)</h4>
+                                    <div class="form-group">
+                                        <label>Judul Bagian Pilihan Warna</label>
+                                        <input type="text" id="configRepaintTitle" class="form-input" placeholder="Pilihan Warna - Repaint Shoes Service">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Subjudul Bagian Pilihan Warna</label>
+                                        <textarea id="configRepaintSubtitle" class="form-input" rows="2" placeholder="Pilih katalog warna premium untuk pengerjaan repaint sepatu canvas, leather, dan suede."></textarea>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="glass-card" style="padding: 2rem; margin-top: 2rem;">
+                            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+                                <div>
+                                    <h3 style="margin:0;">Manajemen Palet Warna Repaint Sepatu</h3>
+                                    <p style="color:var(--text-muted); font-size:0.9rem; margin-top:4px;">Kelola warna yang tampil pada tab Kode P, Kode S, dan Suede di halaman Layanan.</p>
+                                </div>
+                            </div>
+                            <div style="display:flex; gap:10px; margin-top:1.5rem; align-items:flex-end; flex-wrap:wrap; background:rgba(255,255,255,0.05); padding:1rem; border-radius:12px;">
+                                <div class="form-group" style="flex:1; min-width:120px; margin-bottom:0;">
+                                    <label>Kode Warna</label>
+                                    <input type="text" id="newColorCode" class="form-input" placeholder="Cth: P.BLK">
+                                </div>
+                                <div class="form-group" style="flex:1.5; min-width:140px; margin-bottom:0;">
+                                    <label>Nama Warna</label>
+                                    <input type="text" id="newColorName" class="form-input" placeholder="Cth: Black">
+                                </div>
+                                <div class="form-group" style="flex:1; min-width:120px; margin-bottom:0;">
+                                    <label>Kategori Tab</label>
+                                    <select id="newColorTreatment" class="form-input">
+                                        <option value="Kode P">Kode P</option>
+                                        <option value="Kode S">Kode S</option>
+                                        <option value="Suede">Suede</option>
+                                    </select>
+                                </div>
+                                <div class="form-group" style="width:90px; margin-bottom:0;">
+                                    <label>Warna (Hex)</label>
+                                    <input type="color" id="newColorHex" class="form-input" value="#000000" style="padding:2px; height:46px; cursor:pointer;">
+                                </div>
+                                <button type="button" class="btn btn-primary" onclick="window.addNewColor()" style="height:46px; padding:0 1.5rem;">+ Tambah Warna</button>
+                            </div>
+                            <div class="table-container" style="margin-top:1.5rem; max-height:350px; overflow-y:auto;">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>PREVIEW</th>
+                                            <th>KODE</th>
+                                            <th>NAMA WARNA</th>
+                                            <th>KATEGORI</th>
+                                            <th>AKSI</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="repaintColorsTableBody">
+                                        <!-- Dinamis dari JS -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
                         <button onclick="window.saveAllSettings()" class="btn btn-primary"
                             style="width: 100%; margin-top: 2rem; padding: 1.2rem;">Simpan Perubahan Konten CMS</button>
                     </div>

@@ -3,6 +3,7 @@
 
 document.addEventListener('DOMContentLoaded', async () => {
     await renderFooterMeta();
+    await renderLacakMeta();
 });
 
 // =============================================
@@ -11,6 +12,12 @@ document.addEventListener('DOMContentLoaded', async () => {
 async function renderFooterMeta() {
     const sysCfg = await DB.getSystemConfig();
     if (!sysCfg) return;
+
+    // Footer Brand Bio
+    const bioEl = document.getElementById('footerBrandBio');
+    if (bioEl && sysCfg.footer_brand_bio) {
+        bioEl.innerText = sysCfg.footer_brand_bio;
+    }
 
     // WA Link
     const waNum = sysCfg.whatsapp_admin_number;
@@ -48,11 +55,15 @@ async function renderFooterMeta() {
     const addressText = sysCfg.business_address;
     const addressEl = document.getElementById('footerAddress');
     if (addressEl && addressText) {
-        addressEl.innerHTML = `<strong style="color: var(--accent-yellow);">Workshop Wagir:</strong><br>${addressText}`;
+        addressEl.innerHTML = `<strong style="color: var(--accent-yellow);">Lokasi Workshop:</strong><br>${addressText}`;
     }
 
     // Google Maps Iframe
-    const mapsUrl = sysCfg.gmaps_iframe_url;
+    let mapsUrl = sysCfg.gmaps_iframe_url;
+    if (mapsUrl && mapsUrl.includes('<iframe')) {
+        const match = mapsUrl.match(/src=["']([^"']+)["']/i);
+        if (match) mapsUrl = match[1];
+    }
     const mapsIframe = document.getElementById('footerMapsIframe');
     if (mapsIframe && mapsUrl) {
         mapsIframe.src = mapsUrl;
@@ -66,6 +77,20 @@ async function renderFooterMeta() {
         } else if (mapsUrl) {
             mapsLink.href = mapsUrl;
         }
+    }
+}
+
+async function renderLacakMeta() {
+    const sysCfg = await DB.getSystemConfig();
+    if (!sysCfg) return;
+
+    const titleEl = document.getElementById('lacakTitle');
+    if (titleEl && sysCfg.lacak_title) {
+        titleEl.textContent = sysCfg.lacak_title;
+    }
+    const subEl = document.getElementById('lacakSubtitle');
+    if (subEl && sysCfg.lacak_subtitle) {
+        subEl.textContent = sysCfg.lacak_subtitle;
     }
 }
 

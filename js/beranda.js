@@ -200,7 +200,7 @@ async function renderGallery() {
 
         return `
             <div class="gallery-item" onclick="${onclick}">
-                <img src="${g.path_gambar}" alt="Gallery" loading="lazy">
+                <img src="${g.path_gambar}" alt="Gallery" loading="lazy" onerror="this.onerror=null; this.src='/uploads/img-1779756899249-714.png';">
                 <div class="gallery-overlay">
                     <i class="fa-brands fa-instagram" style="font-size:1.5rem;"></i>
                     ${hasLink ? '<span>Buka di Instagram</span>' : '<span>Lihat Foto</span>'}
@@ -279,6 +279,12 @@ async function renderFooterMeta() {
     const sysCfg = await DB.getSystemConfig();
     if (!sysCfg) return;
 
+    // Footer Brand Bio
+    const bioEl = document.getElementById('footerBrandBio');
+    if (bioEl && sysCfg.footer_brand_bio) {
+        bioEl.innerText = sysCfg.footer_brand_bio;
+    }
+
     // WA Link
     const waNum = sysCfg.whatsapp_admin_number;
     const waLink = document.getElementById('footerWaLink');
@@ -315,11 +321,15 @@ async function renderFooterMeta() {
     const addressText = sysCfg.business_address;
     const addressEl = document.getElementById('footerAddress');
     if (addressEl && addressText) {
-        addressEl.innerHTML = `<strong style="color: var(--accent-yellow);">Workshop Wagir:</strong><br>${addressText}`;
+        addressEl.innerHTML = `<strong style="color: var(--accent-yellow);">Lokasi Workshop:</strong><br>${addressText}`;
     }
 
     // Google Maps Iframe
-    const mapsUrl = sysCfg.gmaps_iframe_url;
+    let mapsUrl = sysCfg.gmaps_iframe_url;
+    if (mapsUrl && mapsUrl.includes('<iframe')) {
+        const match = mapsUrl.match(/src=["']([^"']+)["']/i);
+        if (match) mapsUrl = match[1];
+    }
     const mapsIframe = document.getElementById('footerMapsIframe');
     if (mapsIframe && mapsUrl) {
         mapsIframe.src = mapsUrl;

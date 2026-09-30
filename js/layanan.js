@@ -19,6 +19,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     await renderKategoriGrid();
     window.updateCartUI();
     await renderColors();
+    await renderLayananMeta();
     await renderFooterMeta();
 });
 
@@ -60,25 +61,37 @@ async function renderKategoriGrid() {
     return;
   }
 
-  grid.innerHTML = categories.map(cat => `
+  grid.innerHTML = categories.map(cat => {
+    let imgSrc = cat.foto_kategori;
+    if (!imgSrc || imgSrc.trim() === '') {
+      const lower = (cat.nama_kategori || '').toLowerCase();
+      if (lower.includes('sepatu') || lower.includes('shoes')) imgSrc = '/uploads/img-1779756619728-544.jpg';
+      else if (lower.includes('helm') || lower.includes('helmet')) imgSrc = '/uploads/img-1790755015342-315.jpg';
+      else if (lower.includes('tas') || lower.includes('bag')) imgSrc = '/uploads/img-1790755029310-135.png';
+      else imgSrc = '/uploads/img-1779756619728-544.jpg';
+    }
+    const safeName = (cat.nama_kategori || '').replace(/'/g, "\\'");
+    return `
     <div class="kategori-card glass-card"
-         onclick="window.openKategori(${cat.id}, '${cat.nama_kategori.replace(/'/g, "\\'")}')" 
+         onclick="window.openKategori(${cat.id}, '${safeName}')" 
          role="button"
          tabindex="0"
          aria-label="Lihat layanan kategori ${cat.nama_kategori}"
-         onkeydown="if(event.key==='Enter'||event.key===' ')window.openKategori(${cat.id},'${cat.nama_kategori.replace(/'/g, "\\'")}')"> 
+         onkeydown="if(event.key==='Enter'||event.key===' ')window.openKategori(${cat.id},'${safeName}')"> 
       <div style="overflow:hidden;">
-        <img src="${cat.foto_kategori || 'https://images.unsplash.com/photo-1595950653106-6c9ebd614c3a?w=600'}"
+        <img src="${imgSrc}"
              alt="Kategori layanan ${cat.nama_kategori} - Sparkling Cleaners Malang"
              loading="lazy"
-             class="service-card-img">
+             class="service-card-img"
+             onerror="this.onerror=null; this.src='/uploads/img-1779756619728-544.jpg';">
       </div>
       <div class="kategori-card-label">
         <span>${cat.nama_kategori}</span>
         <i class="fa-solid fa-arrow-right"></i>
       </div>
     </div>
-  `).join('');
+  `;
+  }).join('');
 }
 
 // =============================================
@@ -531,11 +544,7 @@ window.calculateTotal = function() {
 
     let expressCost = 0;
 
-    let ongkir = 0;
-    if (delivery === 'Ya' && distance > 10) {
-        ongkir = (distance - 10) * 2000;
-    }
-
+    let ongkir = 0; // 100% Free Ongkir Malang Raya
     const sumExpress = 0;
     const total = subtotal + sumExpress + ongkir;
 
@@ -580,7 +589,7 @@ window.processOrder = async function(event) {
     const subtotal = window.cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
 
     let expressPrice = 0;
-    let ongkir = (delivery === 'Ya' && distance > 10) ? (distance - 10) * 2000 : 0;
+    let ongkir = 0; // 100% Free Ongkir Malang Raya
     const total = subtotal + (expressPrice * totalQty) + ongkir;
 
     let est = hitungEstimasiTerlama(window.cart);
@@ -687,6 +696,12 @@ async function renderFooterMeta() {
     const sysCfg = await DB.getSystemConfig();
     if (!sysCfg) return;
 
+    // Footer Brand Bio
+    const bioEl = document.getElementById('footerBrandBio');
+    if (bioEl && sysCfg.footer_brand_bio) {
+        bioEl.innerText = sysCfg.footer_brand_bio;
+    }
+
     // WA Link
     const waNum = sysCfg.whatsapp_admin_number;
     const waLink = document.getElementById('footerWaLink');
@@ -723,11 +738,15 @@ async function renderFooterMeta() {
     const addressText = sysCfg.business_address;
     const addressEl = document.getElementById('footerAddress');
     if (addressEl && addressText) {
-        addressEl.innerHTML = `<strong style="color: var(--accent-yellow);">Workshop Wagir:</strong><br>${addressText}`;
+        addressEl.innerHTML = `<strong style="color: var(--accent-yellow);">Lokasi Workshop:</strong><br>${addressText}`;
     }
 
     // Google Maps Iframe
-    const mapsUrl = sysCfg.gmaps_iframe_url;
+    let mapsUrl = sysCfg.gmaps_iframe_url;
+    if (mapsUrl && mapsUrl.includes('<iframe')) {
+        const match = mapsUrl.match(/src=["']([^"']+)["']/i);
+        if (match) mapsUrl = match[1];
+    }
     const mapsIframe = document.getElementById('footerMapsIframe');
     if (mapsIframe && mapsUrl) {
         mapsIframe.src = mapsUrl;
@@ -745,12 +764,12 @@ async function renderFooterMeta() {
 }
 
 // =============================================
-// 8. KOORDINAT WORKSHOP (WAGIR, MALANG)
+// 8. KOORDINAT WORKSHOP (SUKUN, MALANG)
 // =============================================
-const SHOP_LAT = -8.0261;
-const SHOP_LON = 112.5855;
+const SHOP_LAT = -7.9997;
+const SHOP_LON = 112.6200;
 const SHOP_ADDRESS_ENCODED = encodeURIComponent(
-  'Dusun Jamuran, Sukodadi, Wagir, Malang, Jawa Timur'
+  'Jl. Bingkil No. 37, Ciptomulyo, Sukun, Malang, Jawa Timur'
 );
 
 // =============================================
@@ -797,10 +816,7 @@ function terapkanJarak(km, metode, customerLat = null, customerLon = null, alama
   }
 
   if (statusEl) {
-    const ongkirInfo = km > 10
-      ? ` (Ongkir: +Rp ${((km - 10) * 2000).toLocaleString('id-ID')})`
-      : ' (Gratis ongkir)';
-    statusEl.innerText = `${metode}: ${km} KM dari Workshop Wagir${ongkirInfo}`;
+    statusEl.innerText = `${metode}: ${km} KM dari Workshop (100% Gratis Ongkir Malang Raya)`;
     statusEl.style.color = 'var(--primary-sky)';
   }
 }
@@ -973,7 +989,8 @@ window.updateLightboxSlider = function() {
 };
 
 // =============================================
-// 10. PREMIUM COLOR SERIES FOR REPAINT
+// =============================================
+// 10. PREMIUM COLOR SERIES FOR REPAINT & DYNAMIC META
 // =============================================
 let allColors = [];
 async function renderColors() {
@@ -995,17 +1012,71 @@ window.filterColors = function(type) {
     const container = document.getElementById('colorContainer');
     if (!container) return;
     
-    const filtered = allColors.filter(c => c.tipe_treatment === type);
+    const filtered = allColors.filter(c => (c.tipe_treatment || c.treatment) === type);
     if(filtered.length === 0) {
         container.innerHTML = '<p style="grid-column:1/-1; color:var(--text-muted); padding:2rem;">Belum ada warna untuk kategori ini.</p>';
         return;
     }
     
-    container.innerHTML = filtered.map(c => `
+    container.innerHTML = filtered.map(c => {
+        const hex = c.hex_color_fallback || c.hex_warna_fallback || c.kode_hex || '#cccccc';
+        return `
         <div class="glass-card" style="padding:1rem; border-radius:12px; transition: transform 0.3s; cursor:pointer;" onmouseover="this.style.transform='translateY(-5px)'" onmouseout="this.style.transform='translateY(0)'">
-            <div style="width:100%; aspect-ratio:1/1; background-color:${c.hex_color_fallback}; border-radius:8px; margin-bottom:10px; box-shadow:inset 0 4px 10px rgba(0,0,0,0.15); border:1px solid rgba(255,255,255,0.4);"></div>
-            <p style="margin:0; font-weight:700; font-size:0.95rem; color:var(--primary-navy);">${c.nama_warna}</p>
-            <p style="margin:0; font-size:0.75rem; color:var(--text-muted); margin-top:4px; background:rgba(0,0,0,0.05); padding:2px 6px; border-radius:4px; display:inline-block;">${c.kode_warna}</p>
+            <div style="width:100%; aspect-ratio:1/1; background-color:${DB.sanitize(hex)}; border-radius:8px; margin-bottom:10px; box-shadow:inset 0 4px 10px rgba(0,0,0,0.15); border:1px solid rgba(255,255,255,0.4);"></div>
+            <p style="margin:0; font-weight:700; font-size:0.95rem; color:var(--primary-navy);">${DB.sanitize(c.nama_warna || '')}</p>
+            <p style="margin:0; font-size:0.75rem; color:var(--text-muted); margin-top:4px; background:rgba(0,0,0,0.05); padding:2px 6px; border-radius:4px; display:inline-block;">${DB.sanitize(c.kode_warna || '')}</p>
         </div>
-    `).join('');
+        `;
+    }).join('');
+};
+
+async function renderLayananMeta() {
+    const sysCfg = await DB.getSystemConfig();
+    if (!sysCfg) return;
+
+    // Repaint Section Title & Subtitle
+    const repaintTitle = document.getElementById('repaintSectionTitle');
+    if (repaintTitle && sysCfg.repaint_section_title) repaintTitle.textContent = sysCfg.repaint_section_title;
+    const repaintSub = document.getElementById('repaintSectionSubtitle');
+    if (repaintSub && sysCfg.repaint_section_subtitle) repaintSub.textContent = sysCfg.repaint_section_subtitle;
+
+    // Delivery Info Title & Subtitle
+    const delivTitle = document.getElementById('deliveryInfoTitle');
+    if (delivTitle && sysCfg.delivery_info_title) delivTitle.textContent = sysCfg.delivery_info_title;
+    const delivSub = document.getElementById('deliveryInfoSubtitle');
+    if (delivSub && sysCfg.delivery_info_subtitle) delivSub.textContent = sysCfg.delivery_info_subtitle;
+
+    // Ongkir Card
+    const ongkirTitle = document.getElementById('ongkirCardTitle');
+    if (ongkirTitle && sysCfg.ongkir_card_title) {
+        ongkirTitle.innerHTML = `<i class="fa-solid fa-truck-fast" style="color:var(--primary-sky);"></i> ${DB.sanitize(sysCfg.ongkir_card_title)}`;
+    }
+    const ongkirBadge = document.getElementById('ongkirCardBadge');
+    if (ongkirBadge && sysCfg.ongkir_card_badge) {
+        ongkirBadge.innerHTML = `<i class="fa-solid fa-gift" style="margin-right:5px;"></i> ${DB.sanitize(sysCfg.ongkir_card_badge)}`;
+    }
+    const ongkirPt1 = document.getElementById('ongkirPoint1');
+    if (ongkirPt1 && sysCfg.ongkir_point_1) ongkirPt1.innerHTML = DB.sanitize(sysCfg.ongkir_point_1);
+    const ongkirPt2 = document.getElementById('ongkirPoint2');
+    if (ongkirPt2 && sysCfg.ongkir_point_2) ongkirPt2.innerHTML = DB.sanitize(sysCfg.ongkir_point_2);
+    const ongkirPt3 = document.getElementById('ongkirPoint3');
+    if (ongkirPt3 && sysCfg.ongkir_point_3) ongkirPt3.innerHTML = DB.sanitize(sysCfg.ongkir_point_3);
+
+    // Pickup Card
+    const pickupTitle = document.getElementById('pickupCardTitle');
+    if (pickupTitle && sysCfg.pickup_card_title) {
+        pickupTitle.innerHTML = `<i class="fa-regular fa-calendar" style="color:var(--primary-sky);"></i> ${DB.sanitize(sysCfg.pickup_card_title)}`;
+    }
+    const pickupDays = document.getElementById('pickupWorkDays');
+    if (pickupDays && sysCfg.pickup_work_days) pickupDays.textContent = sysCfg.pickup_work_days;
+    const sess1 = document.getElementById('pickupSession1');
+    if (sess1 && sysCfg.pickup_session_1) sess1.textContent = sysCfg.pickup_session_1;
+    const sess2 = document.getElementById('pickupSession2');
+    if (sess2 && sysCfg.pickup_session_2) sess2.textContent = sysCfg.pickup_session_2;
+    const sess3 = document.getElementById('pickupSession3');
+    if (sess3 && sysCfg.pickup_session_3) sess3.textContent = sysCfg.pickup_session_3;
+    const holiday = document.getElementById('pickupHolidayText');
+    if (holiday && sysCfg.pickup_holiday_text) {
+        holiday.innerHTML = `<i class="fa-solid fa-calendar-xmark" style="margin-right:5px;"></i> ${DB.sanitize(sysCfg.pickup_holiday_text)}`;
+    }
 }

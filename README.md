@@ -59,9 +59,65 @@ cd server
 npm install
 node server.js
 ```
-Akses Dashboard di: **http://localhost:3000/dashboard**
+Akses Dashboard di: **http://localhost:3000/dashboard** atau **http://localhost:3000/dashboard.html**
 
 ---
+
+## 🧾 Panduan Khusus: Menjalankan Fitur Auto-Generate Nota di Local
+
+Fitur **Auto-Generate Nota & Struk Kasir Digital** dirancang agar kasir dan owner dapat dengan cepat mencetak bukti transaksi fisik (printer thermal / printer biasa), mengunduh nota berformat gambar PNG resolusi tinggi, atau mengirim nota teks langsung ke WhatsApp customer.
+
+### ⚡ 3 Langkah Singkat Menjalankan Server Lokal
+1. **Nyalakan Database MySQL**:
+   - Buka aplikasi **XAMPP** atau **Laragon**, lalu klik tombol **Start** pada layanan **MySQL**.
+   - Pastikan database `sparkling_cleaners` sudah dibuat (tersedia otomatis saat import `database.sql`).
+2. **Jalankan Server Backend Express**:
+   Buka terminal di root proyek, lalu eksekusi:
+   ```bash
+   cd server
+   npm install        # (Lakukan jika dependensi belum terpasang)
+   node server.js
+   ```
+   *(Server otomatis berjalan di `http://localhost:3000`. Jika tabel database belum lengkap, sistem secara cerdas akan membuat skema dan akun default secara otomatis).*
+3. **Buka Halaman Dashboard Operasional**:
+   - Buka browser (Google Chrome, Microsoft Edge, atau Firefox) dan akses:
+     👉 **http://localhost:3000/dashboard** (atau **http://localhost:3000/dashboard.html**)
+   - Bila muncul halaman login, masukkan kredensial:
+     - **Username**: `admin` (atau `owner`)
+     - **Password**: `admin123` (atau `owner123`)
+
+---
+
+### 🖨️ 3 Cara Menggunakan / Menghasilkan Nota:
+
+#### 1. Cetak Nota dari Daftar Pesanan (Pesanan Sudah Ada)
+1. Pada menu navigasi sidebar di sebelah kiri, klik tab **Pesanan**.
+2. Cari baris pesanan pelanggan yang hendak dibuatkan notanya.
+3. Klik tombol hijau **"Nota"** di kolom *Aksi*.
+4. Jendela pop-up struk nota resmi Sparkling Cleaners akan langsung terbuka secara otomatis.
+
+#### 2. Input Cepat Pesanan Baru & Langsung Cetak Nota (Kasir POS / Walk-in)
+1. Di Dashboard, klik tombol **"Input Pesanan Baru"** (Modal Kasir POS).
+2. Isi data pelanggan (**Nama**, **Nomor WhatsApp**) dan pilih item/treatment yang dipesan (Deep Clean, Repaint, Helmet, Bag, dll.).
+3. Masukkan diskon atau ongkir jika berlaku, lalu klik tombol **Simpan Pesanan**.
+4. Pesanan langsung tersimpan ke database dan sistem **seketika itu juga membuka pop-up nota resmi** yang siap dicetak atau diunduh.
+
+#### 3. Otomasi Pengiriman Nota via WhatsApp (Status Menunggu Pembayaran)
+1. Pada tabel pesanan, klik tombol biru **"Status"** di pesanan yang ingin di-update.
+2. Geser status tahapan ke **"Menunggu Pembayaran"** (Status 7).
+3. Klik simpan status: sistem akan otomatis membuka tab WhatsApp dengan pesan template rincian nota siap kirim, sekaligus membuka pop-up nota visual.
+
+---
+
+### 📥 Opsi Ekspor pada Jendela Nota
+Pada jendela pop-up nota berdesain struk kasir profesional yang terbuka, terdapat 2 tombol tindakan:
+- 🖨️ **Tombol "Cetak / PDF"**: Membuka dialog cetak browser untuk langsung mencetak struk fisik ke printer thermal kasir atau menyimpan sebagai berkas `.pdf`.
+- 🖼️ **Tombol "Simpan Gambar"**: Menggunakan pustaka `html2canvas` untuk merender struk menjadi berkas gambar beresolusi tinggi (`Nota_[ID].png`) dan otomatis mengunduhnya ke perangkat kasir.
+
+> 💡 **PENTING (Troubleshooting Pop-up Browser)**:
+> Jendela cetak nota menggunakan fungsi browser `window.open()`. Apabila jendela nota tidak terbuka setelah tombol diklik:
+> - Perhatikan ikon gembok / tanda silang merah (Pop-up Blocked) di ujung kanan bilah alamat (URL bar) browser.
+> - Pilih opsi **"Always allow pop-ups and redirects from http://localhost:3000"** (Selalu izinkan pop-up untuk situs ini), kemudian klik *Done* dan muat ulang halaman.
 
 ## 🗂️ Struktur Proyek Terbaru
 

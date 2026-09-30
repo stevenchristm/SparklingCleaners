@@ -141,6 +141,10 @@ const serveDynamicHtml = (fileName) => {
 // Intercept requests for main pages before static assets are served
 app.get('/', serveDynamicHtml('index.html'));
 app.get('/index.html', serveDynamicHtml('index.html'));
+app.get('/dashboard', (req, res) => res.sendFile(path.join(rootDir, 'dashboard.html')));
+app.get('/login', (req, res) => res.sendFile(path.join(rootDir, 'login.html')));
+app.get('/layanan', (req, res) => res.sendFile(path.join(rootDir, 'layanan.html')));
+app.get('/lacak', (req, res) => res.sendFile(path.join(rootDir, 'lacak.html')));
 
 app.use(express.static(rootDir));
 
@@ -386,8 +390,8 @@ app.get('/login', (req, res) => res.sendFile(path.join(rootDir, 'login.html')));
             const sysSeeds = [
                 ['whatsapp_admin_number', '6285965957290'],
                 ['instagram_url', 'https://instagram.com/sparklingcleaners_mlg'],
-                ['business_address', 'Jl. Jamuran Rt.06 Rw. 02 Dusun Jamoran, Desa Sukodadi, Kecamatan Wagir, Kabupaten Malang, Jawa Timur, Indonesia.'],
-                ['gmaps_iframe_url', 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d15802.215570059379!2d112.5855026601438!3d-8.044810756779491!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2e7882afb4455555%3A0xe6bf4dc34ac8c406!2sWagir%2C%20Malang%20Regency%2C%20East%20Java!5e0!3m2!1sen!2sid!4v1700000000000!5m2!1sen!2sid'],
+                ['business_address', 'Jl. Bingkil No. 37, RT 005 RW 004, Kelurahan Ciptomulyo, Kecamatan Sukun, Kota Malang, Jawa Timur 65148'],
+                ['gmaps_iframe_url', 'https://maps.google.com/maps?q=Jl.%20Bingkil%20No.%2037,%20Ciptomulyo,%20Kec.%20Sukun,%20Kota%20Malang,%20Jawa%20Timur%2065148&t=&z=16&ie=UTF8&iwloc=&output=embed'],
                 ['hero_welcome_title', 'Laundry Sepatu & Helm Premium di Malang'],
                 ['hero_welcome_subtitle', 'Kembalikan kilau sepatu kesayanganmu dengan teknologi deep clean terbaru kami.'],
                 ['hero_font_color', '#ffffff'],
@@ -729,14 +733,23 @@ const handlePutSystemConfig = async (req, res) => {
     try {
         const { key_name, value_text } = req.body;
         if (key_name) {
+            let cleanVal = String(value_text || '');
+            if (key_name === 'gmaps_iframe_url' && cleanVal.includes('<iframe')) {
+                const match = cleanVal.match(/src=["']([^"']+)["']/i);
+                if (match) cleanVal = match[1];
+            }
             await pool.query(
                 'INSERT INTO konfigurasi_sistem (nama_kunci, teks_nilai) VALUES (?, ?) ON DUPLICATE KEY UPDATE teks_nilai = ?',
-                [key_name, value_text, value_text]
+                [key_name, cleanVal, cleanVal]
             );
         } else {
             // Update multiple keys at once
             for (const [k, v] of Object.entries(req.body)) {
-                const valStr = typeof v === 'object' ? JSON.stringify(v) : String(v);
+                let valStr = typeof v === 'object' ? JSON.stringify(v) : String(v);
+                if (k === 'gmaps_iframe_url' && valStr.includes('<iframe')) {
+                    const match = valStr.match(/src=["']([^"']+)["']/i);
+                    if (match) valStr = match[1];
+                }
                 await pool.query(
                     'INSERT INTO konfigurasi_sistem (nama_kunci, teks_nilai) VALUES (?, ?) ON DUPLICATE KEY UPDATE teks_nilai = ?',
                     [k, valStr, valStr]
@@ -746,8 +759,8 @@ const handlePutSystemConfig = async (req, res) => {
         res.json({ success: true });
     } catch (err) { res.status(500).json({ error: err.message }); }
 };
-app.put('/api/konfigurasi-sistem', validateOwner, handlePutSystemConfig);
-app.put('/api/system-config', validateOwner, handlePutSystemConfig);
+app.put('/api/konfigurasi-sistem', validateAdminOrOwner, handlePutSystemConfig);
+app.put('/api/system-config', validateAdminOrOwner, handlePutSystemConfig);
 
 // [CONFIG COMPATIBILITY]
 app.get('/api/config', async (req, res) => {
@@ -899,7 +912,7 @@ app.get('/api/kategori-layanan', async (req, res) => {
 });
 
 // GET semua kategori termasuk nonaktif (untuk dashboard)
-app.get('/api/kategori-layanan/all', validateOwner, async (req, res) => {
+app.get('/api/kategori-layanan/all', validateAdminOrOwner, async (req, res) => {
   try {
     const [rows] = await pool.query('SELECT * FROM kategori_layanan ORDER BY urutan ASC, id ASC');
     res.json(rows);
@@ -907,7 +920,7 @@ app.get('/api/kategori-layanan/all', validateOwner, async (req, res) => {
 });
 
 // POST tambah kategori baru
-app.post('/api/kategori-layanan', validateOwner, async (req, res) => {
+app.post('/api/kategori-layanan', validateAdminOrOwner, async (req, res) => {
   try {
     const { nama_kategori, foto_kategori, urutan } = req.body;
     const [result] = await pool.query(
@@ -919,7 +932,7 @@ app.post('/api/kategori-layanan', validateOwner, async (req, res) => {
 });
 
 // PUT edit kategori
-app.put('/api/kategori-layanan/:id', validateOwner, async (req, res) => {
+app.put('/api/kategori-layanan/:id', validateAdminOrOwner, async (req, res) => {
   try {
     const { nama_kategori, foto_kategori, urutan, aktif } = req.body;
     await pool.query(
@@ -932,7 +945,7 @@ app.put('/api/kategori-layanan/:id', validateOwner, async (req, res) => {
 });
 
 // DELETE kategori
-app.delete('/api/kategori-layanan/:id', validateOwner, async (req, res) => {
+app.delete('/api/kategori-layanan/:id', validateAdminOrOwner, async (req, res) => {
   try {
     await pool.query('DELETE FROM kategori_layanan WHERE id = ?', [req.params.id]);
     res.json({ success: true });
@@ -1053,8 +1066,30 @@ const handleGetColors = async (req, res) => {
         res.json(mapped);
     } catch (err) { res.status(500).json({ error: err.message }); }
 };
+const handleAddColor = async (req, res) => {
+    try {
+        const { kode_warna, nama_warna, hex_warna_fallback, tipe_treatment } = req.body;
+        if (!kode_warna || !nama_warna || !hex_warna_fallback || !tipe_treatment) {
+            return res.status(400).json({ success: false, error: 'Semua kolom warna wajib diisi.' });
+        }
+        const [result] = await pool.query(
+            'INSERT INTO tabel_repaint_warna (kode_warna, nama_warna, hex_warna_fallback, tipe_treatment) VALUES (?, ?, ?, ?)',
+            [kode_warna.trim(), nama_warna.trim(), hex_warna_fallback.trim(), tipe_treatment.trim()]
+        );
+        res.json({ success: true, id: result.insertId });
+    } catch (err) { res.status(500).json({ error: err.message }); }
+};
+const handleDeleteColor = async (req, res) => {
+    try {
+        const { id } = req.params;
+        await pool.query('DELETE FROM tabel_repaint_warna WHERE id = ?', [id]);
+        res.json({ success: true });
+    } catch (err) { res.status(500).json({ error: err.message }); }
+};
 app.get('/api/warna-repaint', handleGetColors);
 app.get('/api/colors', handleGetColors);
+app.post('/api/warna-repaint', validateAdminOrOwner, handleAddColor);
+app.delete('/api/warna-repaint/:id', validateAdminOrOwner, handleDeleteColor);
 
 // [PESANAN]
 const handleGetPesanan = async (req, res) => {
@@ -1598,7 +1633,7 @@ app.get('/api/galeri', async (req, res) => {
     } catch (err) { res.status(500).json({ error: err.message }); }
 });
 
-app.post('/api/galeri', validateOwner, async (req, res) => {
+app.post('/api/galeri', validateAdminOrOwner, async (req, res) => {
     try {
         const { path_gambar, link_instagram } = req.body;
         const [rows] = await pool.query('SELECT teks_nilai FROM konfigurasi_sistem WHERE nama_kunci = "instagram_gallery_images"');
@@ -1615,7 +1650,7 @@ app.post('/api/galeri', validateOwner, async (req, res) => {
     } catch (err) { res.status(500).json({ error: err.message }); }
 });
 
-app.put('/api/galeri/:id', validateOwner, async (req, res) => {
+app.put('/api/galeri/:id', validateAdminOrOwner, async (req, res) => {
     try {
         const { id } = req.params;
         const { path_gambar, link_instagram } = req.body;
@@ -1638,7 +1673,7 @@ app.put('/api/galeri/:id', validateOwner, async (req, res) => {
     } catch (err) { res.status(500).json({ error: err.message }); }
 });
 
-app.delete('/api/galeri/:id', validateOwner, async (req, res) => {
+app.delete('/api/galeri/:id', validateAdminOrOwner, async (req, res) => {
     try {
         const { id } = req.params;
         const [rows] = await pool.query('SELECT teks_nilai FROM konfigurasi_sistem WHERE nama_kunci = "instagram_gallery_images"');
@@ -1836,4 +1871,13 @@ app.get('/api/geocode', async (req, res) => {
 });
 
 const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => console.log(`🚀 Server ready on port ${PORT}`));
+const server = app.listen(PORT, () => console.log(`🚀 Server ready on port ${PORT}`));
+server.on('error', (err) => {
+    console.error('Server listen error:', err);
+});
+process.on('uncaughtException', (err) => {
+    console.error('Uncaught Exception:', err);
+});
+process.on('unhandledRejection', (reason, promise) => {
+    console.error('Unhandled Rejection at:', promise, 'reason:', reason);
+});
